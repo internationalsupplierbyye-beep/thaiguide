@@ -7300,6 +7300,61 @@
       select.disabled = packages.length === 0;
     }
 
+    function getConfiguredServicePricing(serviceType = "", servicePackage = "") {
+      const key = servicePackage ? `${serviceType}::${servicePackage}` : serviceType;
+      const pricing = servicePricing?.[key];
+      return pricing && typeof pricing === "object" ? pricing : null;
+    }
+
+    function getDashboardServicePricingPatch(current = {}, serviceType = "", servicePackage = "") {
+      const pricing = getConfiguredServicePricing(serviceType, servicePackage);
+      if (!pricing) return {};
+
+      const patch = {};
+      const configuredPrice = pricing.price === "" || pricing.price == null ? NaN : Number(pricing.price);
+      const configuredCost = pricing.cost === "" || pricing.cost == null ? NaN : Number(pricing.cost);
+      if (Number.isFinite(configuredPrice)) patch.price = configuredPrice;
+      if (Number.isFinite(configuredCost)) patch.serviceCost = configuredCost;
+
+      const next = { ...current, ...patch, serviceType, servicePackage: servicePackage || null };
+      const total = getPayableTotal(next);
+      const deposit = Math.max(Number(current.depositAmount || 0), 0);
+      patch.payableAmount = total;
+      patch.balanceAmount = Math.max(total - deposit, 0);
+      patch.serviceProfit = total - Number(patch.serviceCost ?? current.serviceCost ?? 0);
+
+      const handlerType = current.handlerSettlementType || current.serviceProviderSettlementType || "";
+      const handlerName = current.handlerName || current.serviceProviderName || "";
+      const currentHandlerAmount = current.handlerSettlementAmount != null
+        ? Number(current.handlerSettlementAmount)
+        : Number(current.serviceProviderSettlementAmount || 0);
+      const oldPricing = getConfiguredServicePricing(current.serviceType || "", current.servicePackage || "");
+      const oldDefaultHandlerAmount = handlerType === "receivable"
+        ? getPayableTotal(current) - Number(current.serviceCost || 0)
+        : Number(oldPricing?.cost);
+      const configuredHandlerAmount = pricing.defaultHandlerAmount === "" || pricing.defaultHandlerAmount == null
+        ? NaN
+        : Number(pricing.defaultHandlerAmount);
+      const nextHandlerAmount = Number.isFinite(configuredHandlerAmount)
+        ? configuredHandlerAmount
+        : (handlerType === "receivable" ? patch.serviceProfit : configuredCost);
+      const handlerWasUsingDefault = !Number.isFinite(currentHandlerAmount)
+        || currentHandlerAmount === oldDefaultHandlerAmount;
+      if (handlerName && handlerName !== "ကိုယ်တိုင်လုပ်" && handlerType && Number.isFinite(nextHandlerAmount)
+          && (pricing.autoSettlement === true || handlerWasUsingDefault)) {
+        patch.handlerSettlementAmount = nextHandlerAmount;
+        patch.serviceProviderSettlementAmount = nextHandlerAmount;
+      }
+
+      const currentStatus = String(current.paymentStatus || current.depositStatus || "").toLowerCase();
+      if (currentStatus !== "credit") {
+        const nextStatus = deposit <= 0 ? "unpaid" : (total > 0 && deposit >= total ? "paid" : "partial");
+        patch.paymentStatus = nextStatus;
+        patch.depositStatus = nextStatus;
+      }
+      return patch;
+    }
+
     function openDashboardServiceLocationModal(id) {
       const a = (cachedAppointments || []).find(x => x.id === id);
       const modal = $("dashboardServiceLocationModal");
@@ -7340,6 +7395,9 @@
       if (serviceType !== (current.serviceType || "")) patch.serviceType = serviceType;
       if (servicePackage !== (current.servicePackage || "")) patch.servicePackage = servicePackage || null;
       if (location !== (current.location || "")) patch.location = location;
+      if (serviceType !== (current.serviceType || "") || servicePackage !== (current.servicePackage || "")) {
+        Object.assign(patch, getDashboardServicePricingPatch(current, serviceType, servicePackage));
+      }
       if (!Object.keys(patch).length) return closeDashboardServiceLocationModal();
       const saveBtn = $("saveDashboardServiceLocationBtn");
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
