@@ -7108,13 +7108,14 @@
         const servicePackage = a.servicePackage || "";
         const invoice = (a.invoiceId || a.id || "").toUpperCase();
         const customer = a.name || "-";
+        const docNumber = a.docNumber || "";
         const agentAmount = Number(a.agentCommission != null ? a.agentCommission : (a.agentPayable || 0));
         const sourceName = a.sourceName || a.agentName || "Direct / ကိုယ်တိုင်ရ";
-        if (agentAmount > 0) rows.push({ id:a.id, date, invoice, customer, service, servicePackage, source:sourceName, handler:"", person:sourceName, direction:"agent_payable", label:"Source/Agent ကော်မရှင် ပေးရန်", amount:agentAmount, status:a.sourceStatus || a.agentSettlementStatus || "pending" });
+        if (agentAmount > 0) rows.push({ id:a.id, date, invoice, customer, docNumber, service, servicePackage, source:sourceName, handler:"", person:sourceName, direction:"agent_payable", label:"Source/Agent ကော်မရှင် ပေးရန်", amount:agentAmount, status:a.sourceStatus || a.agentSettlementStatus || "pending" });
         const providerAmount = Number(a.handlerSettlementAmount != null ? a.handlerSettlementAmount : (a.serviceProviderSettlementAmount || 0));
         const providerType = a.handlerSettlementType || a.serviceProviderSettlementType || "";
         const handlerName = a.handlerName || a.serviceProviderName || "ကိုယ်တိုင်လုပ်";
-        if (providerAmount > 0 && providerType) rows.push({ id:a.id, date, invoice, customer, service, servicePackage, source:"", handler:handlerName, person:handlerName, direction:providerType === "payable" ? "provider_payable" : "provider_receivable", label:providerType === "payable" ? "Handler ကို ပေးရန်" : "Handler ဆီမှ ရရန်", amount:providerAmount, status:a.handlerSettlementStatus || a.serviceProviderSettlementStatus || "pending" });
+        if (providerAmount > 0 && providerType) rows.push({ id:a.id, date, invoice, customer, docNumber, service, servicePackage, source:"", handler:handlerName, person:handlerName, direction:providerType === "payable" ? "provider_payable" : "provider_receivable", label:providerType === "payable" ? "Handler ကို ပေးရန်" : "Handler ဆီမှ ရရန်", amount:providerAmount, status:a.handlerSettlementStatus || a.serviceProviderSettlementStatus || "pending" });
       });
 
       const sourceSelect = $("settlementSourceFilter");
@@ -7188,7 +7189,7 @@
       const canDeleteSettlement = currentRole === "admin";
       table.innerHTML = filtered.map(r => `<tr>
         <td><input type="checkbox" class="settlement-row-check" data-id="${esc(r.id)}" data-direction="${esc(r.direction)}" aria-label="${esc(r.invoice)} ရွေးရန်"></td>
-        <td>${esc(r.date || "-")}</td><td>${esc(r.invoice)}</td><td>${esc(r.customer)}</td><td><div>${esc(r.service)}</div>${r.servicePackage ? `<small style="display:block;color:#64748b;">Package: ${esc(r.servicePackage)}</small>` : ""}</td><td class="settlement-source-cell">${esc(r.source)}</td><td class="settlement-handler-cell">${esc(r.handler || "-")}</td>
+        <td>${esc(r.date || "-")}</td><td>${esc(r.invoice)}</td><td><div>${esc(r.customer)}</div>${r.docNumber ? `<small style="display:block;color:#64748b;margin-top:2px;">Passport: ${esc(r.docNumber)}</small>` : ""}</td><td><div>${esc(r.service)}</div>${r.servicePackage ? `<small style="display:block;color:#64748b;">Package: ${esc(r.servicePackage)}</small>` : ""}</td><td class="settlement-source-cell">${esc(r.source)}</td><td class="settlement-handler-cell">${esc(r.handler || "-")}</td>
         <td>${esc(r.label)}</td><td style="font-weight:800; color:${r.direction === "provider_receivable" ? "#15803d" : "#c2410c"};">${r.amount.toFixed(2)} THB</td>
         <td><select class="settlement-status-select" data-id="${esc(r.id)}" data-direction="${esc(r.direction)}"><option value="pending" ${r.status === "pending" ? "selected" : ""}>မရှင်းရသေး</option><option value="settled" ${r.status === "settled" ? "selected" : ""}>ရှင်းပြီး</option></select></td>
         <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${(currentRole === "admin" || currentRole === "manager" || currentRole === "finance") ? `<button type="button" class="btn btn-outline settlement-row-edit" data-id="${esc(r.id)}" style="padding:4px 8px;font-size:11px;">Edit</button>` : ""}${canDeleteSettlement ? `<button type="button" class="btn btn-danger settlement-row-delete" data-id="${esc(r.id)}" data-direction="${esc(r.direction)}" style="padding:4px 8px;font-size:11px;">Delete</button>` : "-"}</div></td>
