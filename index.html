@@ -2734,15 +2734,15 @@
               <div class="settings-two-column-grid">
                 <div class="settings-block">
                   <h4>PromptPay IDs <span class="settings-optional">THB</span></h4>
-                  <textarea id="settingPromptPay" rows="5" placeholder="PP (KTB) = 0840179525 = AUNG AUNG\nPP (SCB) = 1101700123456 = SU SU"></textarea>
-                  <small><b>ဘဏ်/Payment Type = PromptPay ID = အကောင့်ပိုင်ရှင်အမည်</b> ပုံစံရေးပါ။ Invoice QR အောက်တွင် နောက်ဆုံးအမည်ကို ပြပါမည်။</small>
+                  <textarea id="settingPromptPay" rows="5" placeholder="PP (KTB) = 0840179525 = AUNG AUNG | KTB PromptPay\nPP (SCB) = 1101700123456 = SU SU | SCB PromptPay"></textarea>
+                  <small><b>ဘဏ်/Payment Type = PromptPay ID = အကောင့်ပိုင်ရှင်အမည် | Application Name</b> ပုံစံရေးပါ။ Application Name မထည့်လျှင် အရင် format အတိုင်းလည်း ရပါသည်။</small>
                   <label for="settingPromptPayNote" style="display:block;margin-top:8px;">PromptPay Note</label>
                   <textarea id="settingPromptPayNote" rows="2" placeholder="PromptPay ဖြင့် ငွေလွှဲပြီးပါက Screenshot ပေးပို့ပါ။"></textarea>
                 </div>
                 <div class="settings-block">
                   <h4>Myanmar Pay QR Links <span class="settings-optional">MMK</span></h4>
-                  <textarea id="settingMmQRs" rows="5" placeholder="KPay = https://drive.google.com/... | AUNG AUNG\nWave Pay = https://drive.google.com/... | SU SU"></textarea>
-                  <small><b>Pay နာမည် = QR ပုံ Link | အကောင့်ပိုင်ရှင်နာမည်</b> ပုံစံရေးပါ။ <code>|</code> နောက်က နာမည်ကို Invoice QR အောက်မှာ ပြပါမည်။</small>
+                  <textarea id="settingMmQRs" rows="5" placeholder="KPay = https://drive.google.com/... | AUNG AUNG | K Pay\nWave Pay = https://drive.google.com/... | SU SU | Wave Money"></textarea>
+                  <small><b>Pay နာမည် = QR ပုံ Link | အကောင့်ပိုင်ရှင်နာမည် | Application Name</b> ပုံစံရေးပါ။ နောက်ဆုံး Application Name ကို Invoice Payment Type နောက်တွင် ပြပါမည်။</small>
                   <label for="settingMmQrNote" style="display:block;margin-top:8px;">Myanmar Pay QR Note</label>
                   <textarea id="settingMmQrNote" rows="2" placeholder="QR ဖြင့် ငွေလွှဲပြီးပါက Screenshot ပေးပို့ပါ။"></textarea>
                 </div>
@@ -2759,6 +2759,11 @@
                   <small><b>Bank Name | Account Holder Name | Bank Account Number | Bank Logo URL/Path</b> ပုံစံရေးပါ။ Invoice မှာ MMK ရွေးထားလျှင် ဒီစာရင်းကို ပြပါမည်။</small>
                   <label for="settingMyanmarBankNote" style="display:block;margin-top:8px;">Myanmar Bank Account Note</label>
                   <textarea id="settingMyanmarBankNote" rows="2" placeholder="ဘဏ်အကောင့်သို့ ငွေလွှဲပြီးပါက Screenshot ပေးပို့ပါ။"></textarea>
+                </div>
+                <div class="settings-block settings-block-wide">
+                  <h4>🏷️ Payment Channel Display Name <span class="settings-optional">Optional</span></h4>
+                  <textarea id="settingPaymentChannelNames" rows="4" placeholder="KPay = K Pay\nWave Pay = Wave Money\nKBZ Bank = KBZ Pay"></textarea>
+                  <small>Invoice မှာ သီးသန့်ပြမည့် Application Name ကို <b>Channel အမှတ်အသား = ပြလိုသောနာမည်</b> ပုံစံ တစ်ကြောင်းစီထည့်ပါ။ မထည့်ထားသော Channel များမှာ Application Name မပေါ်ပါ။</small>
                 </div>
               </div>
               <div class="settings-block settings-block-wide">
@@ -3089,7 +3094,7 @@
 လူကြီးမင်း {name} ရဲ့ {serviceType} ဝန်ဆောင်မှုသည် {expiryDate} ရက်ပိုင်းတွင် သက်တမ်းပြီးဆုံးမယ်လို့ မျှော်လင့်ပါတယ် ခင်ဗျ။ ဆက်လက်ပြီး သက်တမ်းတိုးဝန်ဆောင်မှုရယူလိုပါက ထိုင်းလမ်းညွှန်ဘက်မှ စီစဉ်ပေးပါ့မယ် ခင်ဗျ။ စီစဉ်ပေးဖို့လိုအပ်ပါက အကြောင်းပြန်ပေးနိုင်ပါတယ် ခင်ဗျ။
 
 ကျေးဇူးအထူးတင်ပါတယ် ခင်ဗျ။`;
-    let paymentSettings = { promptPayId: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", promptPayNote: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
+    let paymentSettings = { promptPayId: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
     let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null };
     let autoCancelPromise = null;
     let invoiceLogoDataUrl = "";
@@ -3286,6 +3291,72 @@
       const kind = String(option?.dataset?.paymentType || paymentType || "").trim().toLowerCase();
       const isAccountPayment = kind === "bank transfer" || kind === "qr payment" || /^(bank|promptpay|mmqr):/i.test(accountValue);
       return isAccountPayment && accountValue ? accountValue : null;
+    }
+    function getInvoicePaymentLabel(data = {}) {
+      const baseLabel = String(data.paymentType || "-").trim() || "-";
+      const selectedAccount = String(data.paymentAccount || data.bankAccount || "").trim();
+      if (!selectedAccount) return baseLabel;
+
+      // Payment Channel names come from the configured account line:
+      //   KPay = QR link | account name       -> KPay
+      //   PromptPay (KTB) = number = name     -> PromptPay (KTB)
+      //   KBZ Bank | holder | account number  -> KBZ Bank
+      const match = selectedAccount.match(/^(promptpay|mmqr|bank):(.+)$/i);
+      const kind = match ? match[1].toLowerCase() : "";
+      const raw = (match ? match[2] : selectedAccount).trim();
+      let channelName = "";
+      let inlineDisplayName = "";
+      if (kind === "bank") {
+        const parts = raw.split("|").map(part => part.trim());
+        channelName = parts[0] || "";
+        inlineDisplayName = parts[4] || "";
+      } else if (kind === "mmqr") {
+        const equalParts = raw.split("=");
+        channelName = equalParts.shift()?.trim() || "";
+        const details = equalParts.join("=").split("|").map(part => part.trim());
+        inlineDisplayName = details[2] || "";
+      } else if (kind === "promptpay") {
+        const equalParts = raw.split("=");
+        channelName = equalParts.shift()?.trim() || "";
+        const details = equalParts.join("=").split("|").map(part => part.trim());
+        inlineDisplayName = details[1] || "";
+      } else {
+        channelName = raw.split(/[=|]/)[0].trim();
+      }
+
+      if (!channelName) return baseLabel;
+      // Older appointments may still contain the pre-Application-Name account
+      // line. Re-read the current setting by channel key so those invoices
+      // also show the newly added inline Application Name.
+      if (!inlineDisplayName) {
+        let configuredLines = "";
+        if (kind === "mmqr") configuredLines = paymentSettings.mmQRs || "";
+        else if (kind === "promptpay") configuredLines = paymentSettings.promptPayId || "";
+        else if (kind === "bank") configuredLines = data.currency === "MMK" ? (paymentSettings.myanmarBanks || "") : (paymentSettings.thaiBanks || "");
+        const currentLine = String(configuredLines).split("\n").map(line => line.trim()).find(line => {
+          const separator = kind === "bank" ? "|" : "=";
+          return line.split(separator)[0].trim().toLowerCase() === channelName.toLowerCase();
+        });
+        if (currentLine) {
+          if (kind === "bank") inlineDisplayName = currentLine.split("|").map(part => part.trim())[4] || "";
+          else inlineDisplayName = currentLine.split("=").slice(1).join("=").split("|").map(part => part.trim())[kind === "mmqr" ? 2 : 1] || "";
+        }
+      }
+      const mappedDisplayName = String(paymentSettings.paymentChannelNames || "")
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean)
+        .reduce((found, line) => {
+          if (found) return found;
+          const separator = line.indexOf("=");
+          if (separator < 0) return "";
+          const key = line.slice(0, separator).trim();
+          const value = line.slice(separator + 1).trim();
+          return key.toLowerCase() === channelName.toLowerCase() ? value : "";
+        }, "");
+      const displayName = inlineDisplayName || mappedDisplayName;
+      if (!displayName || baseLabel.toLowerCase().includes(displayName.toLowerCase())) return baseLabel;
+      return `${baseLabel} - ${displayName}`;
     }
     function getDiscountAmount(data = {}) {
       const listed = Math.max(Number(data.price || 0), 0);
@@ -4228,6 +4299,7 @@
       if ($("settingMmQRs")) $("settingMmQRs").value = paymentSettings.mmQRs || "";
       if ($("settingThaiBanks")) $("settingThaiBanks").value = paymentSettings.thaiBanks || "";
       if ($("settingMyanmarBanks")) $("settingMyanmarBanks").value = paymentSettings.myanmarBanks || "";
+      if ($("settingPaymentChannelNames")) $("settingPaymentChannelNames").value = paymentSettings.paymentChannelNames || "";
       if ($("settingPromptPayNote")) $("settingPromptPayNote").value = paymentSettings.promptPayNote || "";
       if ($("settingMmQrNote")) $("settingMmQrNote").value = paymentSettings.mmQrNote || "";
       if ($("settingThaiBankNote")) $("settingThaiBankNote").value = paymentSettings.thaiBankNote || "";
@@ -4311,6 +4383,7 @@
       paymentSettings.mmQRs = $("settingMmQRs").value.trim();
       paymentSettings.thaiBanks = $("settingThaiBanks")?.value.trim() || "";
       paymentSettings.myanmarBanks = $("settingMyanmarBanks")?.value.trim() || "";
+      paymentSettings.paymentChannelNames = $("settingPaymentChannelNames")?.value.trim() || "";
       paymentSettings.promptPayNote = $("settingPromptPayNote")?.value.trim() || "";
       paymentSettings.mmQrNote = $("settingMmQrNote")?.value.trim() || "";
       paymentSettings.thaiBankNote = $("settingThaiBankNote")?.value.trim() || "";
@@ -8084,7 +8157,13 @@
         
         const dupBtn = tr.querySelector("[data-dupid]");
         if (dupBtn) {
-            dupBtn.addEventListener("click", () => { openAppointmentNewTab(a.id, "duplicate"); });
+            // Populate immediately from the already loaded Dashboard record,
+            // then verify the source in the background without blocking Entry.
+            dupBtn.addEventListener("click", () => {
+              duplicateAppointment(a);
+              verifyDuplicateSourceFreshness(a);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
         }
 
         const delBtn = tr.querySelector("[data-delid]");
@@ -8102,6 +8181,57 @@
       updateRoleUI();
     }
     
+    function getDuplicateSourceFingerprint(data = {}) {
+      const comparableFields = [
+        "invoiceId", "date", "appointmentDate", "appointmentTime", "expiryDate", "alertDays",
+        "customerStatus", "caseStatus", "name", "docNumber", "phone", "socialName", "socialLink",
+        "channel", "location", "serviceType", "servicePackage", "currency", "exchangeRate",
+        "price", "discountAmount", "depositAmount", "balanceAmount", "paymentType", "paymentAccount",
+        "bankAccount", "paymentStatus", "depositStatus", "remark", "internalRemark",
+        "documentLinks", "ocrMatchedLinks", "entrySettlementEnabled", "sourceName", "agentName",
+        "agentCommission", "agentPayable", "sourceStatus", "agentSettlementStatus", "handlerName",
+        "serviceProviderName", "handlerSettlementType", "serviceProviderSettlementType",
+        "handlerSettlementAmount", "serviceProviderSettlementAmount", "handlerSettlementStatus",
+        "serviceProviderSettlementStatus"
+      ];
+      const normalized = {};
+      comparableFields.forEach(field => {
+        const value = data[field];
+        normalized[field] = Array.isArray(value) ? [...value] : (value ?? null);
+      });
+      return JSON.stringify(normalized);
+    }
+
+    async function verifyDuplicateSourceFreshness(source = {}) {
+      const sourceId = String(source.id || "").trim();
+      if (!sourceId || !currentUser) return;
+      try {
+        const latestSnap = await getDoc(doc(db, "appointments", sourceId));
+        if (!latestSnap.exists()) {
+          showToast("မူရင်း Appointment ကို Firestore မှာ မတွေ့တော့ပါ။ လက်ရှိကူးထားတဲ့ Data ကို စစ်ပြီးမှ Save လုပ်ပါ။", "error");
+          return;
+        }
+        const latest = { id: latestSnap.id, ...latestSnap.data() };
+        if (getDuplicateSourceFingerprint(source) === getDuplicateSourceFingerprint(latest)) return;
+
+        const useLatest = confirm(
+          "မူရင်း Appointment ကို တခြားသူက Update လုပ်ထားပါတယ်။\n\n" +
+          "နောက်ဆုံး Firestore Data ကို Entry ထဲ ပြန်ယူမလား?\n\n" +
+          "OK = Latest Data ပြန်ယူမည်\nCancel = လက်ရှိကူးထားသော Data ကို ဆက်သုံးမည်"
+        );
+        if (useLatest) {
+          duplicateAppointment(latest);
+          showToast("✅ Firestore ရဲ့ နောက်ဆုံး Data ကို Duplicate Entry ထဲ ပြန်ယူပြီးပါပြီ", "success");
+        } else {
+          showToast("လက်ရှိ Dashboard Data ကို ဆက်အသုံးပြုနေပါသည်", "info");
+        }
+      } catch (error) {
+        // A background check must never block or cancel a valid fast duplicate.
+        console.warn("Duplicate freshness check failed:", error);
+        showToast("Duplicate Data ကို ချက်ချင်းဖြည့်ပြီးပါပြီ။ နောက်ဆုံး Data စစ်ဆေးမှု မအောင်မြင်ပါ။ Save မလုပ်မီ ပြန်စစ်ပါ။", "info");
+      }
+    }
+
     function duplicateAppointment(a, options = {}) {
       const preserveCurrentIdentity = options.preserveCurrentIdentity === true;
       editingDocId = null; 
@@ -9018,7 +9148,8 @@
           titleStatus.style.display = showInvoiceStatus ? "inline-flex" : "none";
           titleStatus.style.color = invoiceStatus.color;
         }
-        $("invServiceInfo").innerHTML = `<div><span class="invoice-label">${t.service}</span><br/><span class="invoice-value">${sTypeStr}</span></div><div><span class="invoice-label">${t.payment}</span><br/><span class="invoice-value">${data.paymentType || "-"}</span></div><div style="grid-column: 1 / -1;"><span class="invoice-label">${t.remark}</span><br/><span class="invoice-value" style="font-size: 12px; font-weight: 600; line-height: 1.5; display: inline-block; margin-top: 4px;">${data.remark || "-"}</span></div>`;
+        const invoicePaymentLabel = getInvoicePaymentLabel(data);
+        $("invServiceInfo").innerHTML = `<div><span class="invoice-label">${t.service}</span><br/><span class="invoice-value">${sTypeStr}</span></div><div><span class="invoice-label">${t.payment}</span><br/><span class="invoice-value">${escapeInvoiceHtml(invoicePaymentLabel)}</span></div><div style="grid-column: 1 / -1;"><span class="invoice-label">${t.remark}</span><br/><span class="invoice-value" style="font-size: 12px; font-weight: 600; line-height: 1.5; display: inline-block; margin-top: 4px;">${data.remark || "-"}</span></div>`;
         
         const listedTotal = Number(data.price || 0); const discount = getDiscountAmount(data); const total = getPayableTotal(data); const deposit = Number(data.depositAmount || 0); const balance = Math.max(total - deposit, 0);
         const cur = data.currency || "THB";
@@ -9027,11 +9158,14 @@
         renderInvoiceBankAccounts(cur, invoicePaymentSelection, balance, data.paymentType || "");
         renderInvoicePaymentNote(cur, invoicePaymentSelection, balance);
         
-        $("invTotalAmount").textContent = (discount > 0 ? listedTotal.toFixed(2) + " " + cur : total.toFixed(2) + " " + cur);
+        // Entry amounts are stored as the THB service value even when the
+        // customer's payment currency is MMK.  Keep the main invoice figures
+        // in THB; the MMK equivalent is shown separately below via the rate.
+        $("invTotalAmount").textContent = (discount > 0 ? listedTotal.toFixed(2) + " THB" : total.toFixed(2) + " THB");
         const invDiscountWrapper = $("invDiscountWrapper");
         if (invDiscountWrapper) invDiscountWrapper.style.display = discount > 0 ? "flex" : "none";
-        if ($("invDiscountAmount")) $("invDiscountAmount").textContent = "-" + discount.toFixed(2) + " " + cur;
-        $("invBalanceAmount").textContent = balance.toFixed(2) + " " + cur;
+        if ($("invDiscountAmount")) $("invDiscountAmount").textContent = "-" + discount.toFixed(2) + " THB";
+        $("invBalanceAmount").textContent = balance.toFixed(2) + " THB";
         
         const depWrapper = $("invDepositWrapper") || $("invDepositRow");
         const depAmount = $("invDepositAmount");
@@ -9039,7 +9173,7 @@
           if(depWrapper) depWrapper.style.display = "flex"; 
           if(depAmount) {
               depAmount.style.display = "block";
-              depAmount.textContent = "-" + deposit.toFixed(2) + " " + cur; 
+              depAmount.textContent = "-" + deposit.toFixed(2) + " THB"; 
           }
         } else { 
           if(depWrapper) depWrapper.style.display = "none"; 
@@ -9090,10 +9224,12 @@
                 const lines = paymentSettings.promptPayId.split("\n").map(x => x.trim()).filter(Boolean);
                 let promptPayAccountName = "PromptPay";
                 const selectedPromptPayLine = paymentAccountKind === "promptpay" ? selectedPaymentAccount.slice("promptpay:".length) : "";
+                const selectedPromptPayKey = selectedPromptPayLine ? selectedPromptPayLine.split("=")[0].trim().toLowerCase() : "";
                 if (paymentSettings.promptPayId.includes("=")) {
                     for (const line of lines) {
                         const parts = line.split("=").map(x => x.trim()).filter(Boolean);
-                        if (parts.length >= 2 && ((selectedPromptPayLine && line === selectedPromptPayLine) || (!selectedPromptPayLine && paymentName === parts[0].toLowerCase()))) {
+                        const lineKey = (parts[0] || "").toLowerCase();
+                        if (parts.length >= 2 && ((selectedPromptPayLine && (line === selectedPromptPayLine || lineKey === selectedPromptPayKey)) || (!selectedPromptPayLine && paymentName === lineKey))) {
                             const idAndName = parts[1].split("|").map(x => x.trim());
                             promptPayNumber = idAndName[0] || "";
                             promptPayAccountName = (parts.slice(2).join("=").split("|")[0].trim()) || idAndName[1] || parts[0];
@@ -9134,13 +9270,15 @@
             } else if (cur === "MMK" && paymentSettings.mmQRs) {
                 const lines = paymentSettings.mmQRs.split("\n");
                 const selectedMmQrLine = paymentAccountKind === "mmqr" ? selectedPaymentAccount.slice("mmqr:".length) : "";
+                const selectedMmQrKey = selectedMmQrLine ? selectedMmQrLine.split("=")[0].trim().toLowerCase() : "";
                 for (let l of lines) {
                     let firstEq = l.indexOf("=");
-                    if (firstEq > -1 && ((selectedMmQrLine && l.trim() === selectedMmQrLine.trim()) || (!selectedMmQrLine && pType.trim().toLowerCase() === l.substring(0, firstEq).trim().toLowerCase()))) {
+                    const lineKey = firstEq > -1 ? l.substring(0, firstEq).trim().toLowerCase() : "";
+                    if (firstEq > -1 && ((selectedMmQrLine && (l.trim() === selectedMmQrLine.trim() || lineKey === selectedMmQrKey)) || (!selectedMmQrLine && pType.trim().toLowerCase() === lineKey))) {
                         const rawSetting = l.substring(firstEq + 1).trim();
                         const linkAndName = rawSetting.split("|");
                         let rawLink = (linkAndName[0] || "").trim();
-                        mmQrAccountName = (linkAndName.slice(1).join("|") || "").trim();
+                        mmQrAccountName = (linkAndName[1] || "").trim();
                         if (rawLink.includes("drive.google.com/file/d/")) {
                             const match = rawLink.match(/\/d\/(.+?)\//);
                             if (match && match[1]) rawLink = `https://drive.google.com/uc?id=${match[1]}`;
