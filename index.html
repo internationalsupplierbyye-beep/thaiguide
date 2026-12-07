@@ -4620,7 +4620,7 @@
             <div class="phone-suggest-item" data-idx="${i}" style="padding:8px 10px; border-bottom:1px solid #f1f5f9; font-size:12px;">
               <strong>${d.name || "-"}</strong> — ${d.phone}
               ${d.docNumber ? `<span style="color:var(--muted);"> · Passport: ${d.docNumber}</span>` : ""}
-              <span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${d.serviceType || "Service -"}${d.servicePackage ? ` · ${d.servicePackage}` : ""} · ${d.invoiceId || d._recordId || ""}${d.date ? ` · Entry: ${formatSystemDateDisplay(d.date)}` : ""}</span>
+              <span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${d.serviceType || "Service -"}${d.servicePackage ? ` · ${d.servicePackage}` : ""} · ${d.invoiceId || d._recordId || ""}${d.date ? ` · Entry: ${formatSystemDateDisplay(d.date)}` : ""} · Status: ${d.customerStatus || d.caseStatus || "-"}</span>
               <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;"><button type="button" class="btn-mini phone-use-old" data-idx="${i}" style="padding:4px 9px;font-size:10px;">UPDATE</button><button type="button" class="btn-mini phone-use-duplicate" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#fcd34d;">DUPLICATE</button><button type="button" class="btn-mini phone-use-new" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">NEW</button></div>
             </div>
           `).join("");
@@ -4676,7 +4676,7 @@
           matches.sort((a, b) => recordTime(b) - recordTime(a));
           if (!matches.length) { box.style.display = "none"; box.innerHTML = ""; return; }
           const safe = (v) => String(v || "").replace(/[&<>\"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]));
-          box.innerHTML = matches.map((d, i) => `<div class="doc-suggest-item" data-idx="${i}" style="padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;"><strong>${safe(d.docNumber || "-")}</strong> · ${safe(d.name || "-")}<span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${safe(d.serviceType || "Service -")}${d.servicePackage ? ` · ${safe(d.servicePackage)}` : ""} · ${safe(d.phone || "")}${d.date ? ` · Entry: ${safe(formatSystemDateDisplay(d.date))}` : ""}</span><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;"><button type="button" class="btn-mini doc-use-old" data-idx="${i}" style="padding:4px 9px;font-size:10px;">UPDATE</button><button type="button" class="btn-mini doc-use-duplicate" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#fcd34d;">DUPLICATE</button><button type="button" class="btn-mini doc-use-new" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">NEW</button></div></div>`).join("");
+          box.innerHTML = matches.map((d, i) => `<div class="doc-suggest-item" data-idx="${i}" style="padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;"><strong>${safe(d.docNumber || "-")}</strong> · ${safe(d.name || "-")}<span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${safe(d.serviceType || "Service -")}${d.servicePackage ? ` · ${safe(d.servicePackage)}` : ""} · ${safe(d.phone || "")}${d.date ? ` · Entry: ${safe(formatSystemDateDisplay(d.date))}` : ""} · Status: ${safe(d.customerStatus || d.caseStatus || "-")}</span><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;"><button type="button" class="btn-mini doc-use-old" data-idx="${i}" style="padding:4px 9px;font-size:10px;">UPDATE</button><button type="button" class="btn-mini doc-use-duplicate" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#fcd34d;">DUPLICATE</button><button type="button" class="btn-mini doc-use-new" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">NEW</button></div></div>`).join("");
           box.style.display = "block";
           box.querySelectorAll(".doc-suggest-item").forEach((el) => {
             el.addEventListener("mouseenter", () => el.style.background = "#f8fafc");
@@ -5819,6 +5819,7 @@
           renderDocumentPreviews(accumulatedCustomerFiles, getExistingDocumentLinks());
           if ($("name").value || $("docNumber").value) {
               let foundExisting = false;
+              let foundExistingStatus = "";
               let docToSearch = $("docNumber").value.trim();
               
               // Database ထဲတွင် Passport/Work Permit နံပါတ်ဖြင့် ဖောက်သည်ဟောင်း ရှိမရှိ ရှာဖွေခြင်း
@@ -5853,6 +5854,7 @@
                               else $("location").value = latestData.location;
                           }
                           foundExisting = true;
+                          foundExistingStatus = latestData.customerStatus || latestData.caseStatus || "-";
                       }
                   } catch (e) {
                       console.error("Customer search error:", e);
@@ -5860,7 +5862,7 @@
               }
 
               if (foundExisting) {
-                  msg.textContent = `✨ OCR အောင်မြင်ပါသည်။ (ဖောက်သည်ဟောင်းဖြစ်၍ အချက်အလက်များပါ အလိုအလျောက် ဖြည့်သွင်းပေးထားပါသည်)`;
+                  msg.textContent = `✨ OCR အောင်မြင်ပါသည်။ (ဖောက်သည်ဟောင်းဖြစ်၍ အချက်အလက်များပါ အလိုအလျောက် ဖြည့်သွင်းပေးထားပါသည်) · Status: ${foundExistingStatus}`;
               } else {
                   msg.textContent = `✨ Google AI Auto-fill အောင်မြင်ပါသည်။`;
               }
