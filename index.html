@@ -2733,11 +2733,18 @@
               </div>
               <div class="settings-two-column-grid">
                 <div class="settings-block">
-                  <h4>PromptPay IDs <span class="settings-optional">THB</span></h4>
+                  <h4>PromptPay IDs 1 <span class="settings-optional">THB</span></h4>
                   <textarea id="settingPromptPay" rows="5" placeholder="PP (KTB) = 0840179525 = AUNG AUNG | KTB PromptPay\nPP (SCB) = 1101700123456 = SU SU | SCB PromptPay"></textarea>
                   <small><b>ဘဏ်/Payment Type = PromptPay ID = အကောင့်ပိုင်ရှင်အမည် | Application Name</b> ပုံစံရေးပါ။ Application Name မထည့်လျှင် အရင် format အတိုင်းလည်း ရပါသည်။</small>
-                  <label for="settingPromptPayNote" style="display:block;margin-top:8px;">PromptPay Note</label>
+                  <label for="settingPromptPayNote" style="display:block;margin-top:8px;">PromptPay Note 1</label>
                   <textarea id="settingPromptPayNote" rows="2" placeholder="PromptPay ဖြင့် ငွေလွှဲပြီးပါက Screenshot ပေးပို့ပါ။"></textarea>
+                </div>
+                <div class="settings-block">
+                  <h4>PromptPay IDs 2 <span class="settings-optional">THB</span></h4>
+                  <textarea id="settingPromptPay2" rows="5" placeholder="PP (KTB 2) = 0840179525 = AUNG AUNG | KTB PromptPay 2\nPP (SCB 2) = 1101700123456 = SU SU | SCB PromptPay 2"></textarea>
+                  <small><b>ဘဏ်/Payment Type = PromptPay ID = အကောင့်ပိုင်ရှင်အမည် | Application Name</b> ပုံစံအတိုင်း တစ်ကြောင်းစီရေးပါ။</small>
+                  <label for="settingPromptPayNote2" style="display:block;margin-top:8px;">PromptPay Note 2</label>
+                  <textarea id="settingPromptPayNote2" rows="2" placeholder="PromptPay IDs 2 အတွက် ငွေလွှဲပြီးပါက ပြသမည့် Note"></textarea>
                 </div>
                 <div class="settings-block">
                   <h4>Myanmar Pay QR Links <span class="settings-optional">MMK</span></h4>
@@ -3094,7 +3101,7 @@
 လူကြီးမင်း {name} ရဲ့ {serviceType} ဝန်ဆောင်မှုသည် {expiryDate} ရက်ပိုင်းတွင် သက်တမ်းပြီးဆုံးမယ်လို့ မျှော်လင့်ပါတယ် ခင်ဗျ။ ဆက်လက်ပြီး သက်တမ်းတိုးဝန်ဆောင်မှုရယူလိုပါက ထိုင်းလမ်းညွှန်ဘက်မှ စီစဉ်ပေးပါ့မယ် ခင်ဗျ။ စီစဉ်ပေးဖို့လိုအပ်ပါက အကြောင်းပြန်ပေးနိုင်ပါတယ် ခင်ဗျ။
 
 ကျေးဇူးအထူးတင်ပါတယ် ခင်ဗျ။`;
-    let paymentSettings = { promptPayId: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
+    let paymentSettings = { promptPayId: "", promptPayId2: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", promptPayNote2: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
     let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null };
     let autoCancelPromise = null;
     let invoiceLogoDataUrl = "";
@@ -3289,7 +3296,7 @@
     function getSelectedPaymentAccount(option, paymentType = "") {
       const accountValue = String(option?.dataset?.accountValue || "").trim();
       const kind = String(option?.dataset?.paymentType || paymentType || "").trim().toLowerCase();
-      const isAccountPayment = kind === "bank transfer" || kind === "qr payment" || /^(bank|promptpay|mmqr):/i.test(accountValue);
+      const isAccountPayment = kind === "bank transfer" || kind === "qr payment" || /^(bank|promptpay\d*|mmqr):/i.test(accountValue);
       return isAccountPayment && accountValue ? accountValue : null;
     }
     function getInvoicePaymentLabel(data = {}) {
@@ -3302,8 +3309,10 @@
       //   PromptPay (KTB) = number = name     -> PromptPay (KTB)
       //   KBZ Bank | holder | account number  -> KBZ Bank
       const match = selectedAccount.match(/^(promptpay|mmqr|bank):(.+)$/i);
-      const kind = match ? match[1].toLowerCase() : "";
-      const raw = (match ? match[2] : selectedAccount).trim();
+      const groupedPromptPayMatch = selectedAccount.match(/^(promptpay\d*):(.+)$/i);
+      const effectiveMatch = groupedPromptPayMatch || match;
+      const kind = effectiveMatch ? effectiveMatch[1].toLowerCase() : "";
+      const raw = (effectiveMatch ? effectiveMatch[2] : selectedAccount).trim();
       let channelName = "";
       let inlineDisplayName = "";
       if (kind === "bank") {
@@ -3315,7 +3324,7 @@
         channelName = equalParts.shift()?.trim() || "";
         const details = equalParts.join("=").split("|").map(part => part.trim());
         inlineDisplayName = details[2] || "";
-      } else if (kind === "promptpay") {
+      } else if (/^promptpay\d*$/i.test(kind)) {
         const equalParts = raw.split("=");
         channelName = equalParts.shift()?.trim() || "";
         const details = equalParts.join("=").split("|").map(part => part.trim());
@@ -3331,7 +3340,7 @@
       if (!inlineDisplayName) {
         let configuredLines = "";
         if (kind === "mmqr") configuredLines = paymentSettings.mmQRs || "";
-        else if (kind === "promptpay") configuredLines = paymentSettings.promptPayId || "";
+        else if (/^promptpay\d*$/i.test(kind)) configuredLines = /^promptpay2$/i.test(kind) ? (paymentSettings.promptPayId2 || "") : (paymentSettings.promptPayId || "");
         else if (kind === "bank") configuredLines = data.currency === "MMK" ? (paymentSettings.myanmarBanks || "") : (paymentSettings.thaiBanks || "");
         const currentLine = String(configuredLines).split("\n").map(line => line.trim()).find(line => {
           const separator = kind === "bank" ? "|" : "=";
@@ -3599,11 +3608,27 @@
         const previewId = previewMatch[1] ? decodeURIComponent(previewMatch[1]) : "";
         const payload = raw ? JSON.parse(raw) : null;
         entryPreviewData = payload?.data || null;
+        // Older drafts stored the full promptpay account line in paymentType.
+        // Convert them on load so unsaved previews use the same display path as saved invoices.
+        if (entryPreviewData) {
+          const rawPayment = String(entryPreviewData.paymentType || "");
+          if (!entryPreviewData.paymentAccount && /^(promptpay\d*|mmqr|bank):/i.test(rawPayment)) {
+            entryPreviewData.paymentAccount = rawPayment;
+            entryPreviewData.bankAccount = rawPayment;
+            entryPreviewData.paymentType = /^(promptpay\d*)/i.test(rawPayment) || /^mmqr:/i.test(rawPayment) ? "QR Payment" : "Bank Transfer";
+          }
+        }
         localStorage.removeItem("thailandGuideEntryPreview");
         sessionStorage.removeItem("thailandGuideEntryPreview");
         if (!entryPreviewData && previewId) {
           const draftSnap = await getDoc(doc(db, "appointments", previewId));
           if (draftSnap.exists() && draftSnap.data()?.isDraft) entryPreviewData = { id: draftSnap.id, ...draftSnap.data() };
+        }
+        if (entryPreviewData && !entryPreviewData.paymentAccount && /^(promptpay\d*|mmqr|bank):/i.test(String(entryPreviewData.paymentType || ""))) {
+          const rawPayment = String(entryPreviewData.paymentType);
+          entryPreviewData.paymentAccount = rawPayment;
+          entryPreviewData.bankAccount = rawPayment;
+          entryPreviewData.paymentType = /^(promptpay\d*)/i.test(rawPayment) || /^mmqr:/i.test(rawPayment) ? "QR Payment" : "Bank Transfer";
         }
         if (!entryPreviewData) return showToast("Preview data မတွေ့ပါ။ Entry မှာ ပြန်စမ်းပါ", "error");
         if (!entryPreviewData?.invoiceId) return showToast("Preview data မပြည့်စုံပါ", "error");
@@ -4296,11 +4321,13 @@
       }
 
       if ($("settingPromptPay")) $("settingPromptPay").value = paymentSettings.promptPayId || "";
+      if ($("settingPromptPay2")) $("settingPromptPay2").value = paymentSettings.promptPayId2 || "";
       if ($("settingMmQRs")) $("settingMmQRs").value = paymentSettings.mmQRs || "";
       if ($("settingThaiBanks")) $("settingThaiBanks").value = paymentSettings.thaiBanks || "";
       if ($("settingMyanmarBanks")) $("settingMyanmarBanks").value = paymentSettings.myanmarBanks || "";
       if ($("settingPaymentChannelNames")) $("settingPaymentChannelNames").value = paymentSettings.paymentChannelNames || "";
       if ($("settingPromptPayNote")) $("settingPromptPayNote").value = paymentSettings.promptPayNote || "";
+      if ($("settingPromptPayNote2")) $("settingPromptPayNote2").value = paymentSettings.promptPayNote2 || "";
       if ($("settingMmQrNote")) $("settingMmQrNote").value = paymentSettings.mmQrNote || "";
       if ($("settingThaiBankNote")) $("settingThaiBankNote").value = paymentSettings.thaiBankNote || "";
       if ($("settingMyanmarBankNote")) $("settingMyanmarBankNote").value = paymentSettings.myanmarBankNote || "";
@@ -4380,11 +4407,13 @@
       telegramSettings.threadDoc = $("tgThreadDoc").value.trim();
       
       paymentSettings.promptPayId = $("settingPromptPay").value.trim();
+      paymentSettings.promptPayId2 = $("settingPromptPay2")?.value.trim() || "";
       paymentSettings.mmQRs = $("settingMmQRs").value.trim();
       paymentSettings.thaiBanks = $("settingThaiBanks")?.value.trim() || "";
       paymentSettings.myanmarBanks = $("settingMyanmarBanks")?.value.trim() || "";
       paymentSettings.paymentChannelNames = $("settingPaymentChannelNames")?.value.trim() || "";
       paymentSettings.promptPayNote = $("settingPromptPayNote")?.value.trim() || "";
+      paymentSettings.promptPayNote2 = $("settingPromptPayNote2")?.value.trim() || "";
       paymentSettings.mmQrNote = $("settingMmQrNote")?.value.trim() || "";
       paymentSettings.thaiBankNote = $("settingThaiBankNote")?.value.trim() || "";
       paymentSettings.myanmarBankNote = $("settingMyanmarBankNote")?.value.trim() || "";
@@ -6395,6 +6424,72 @@
       }
     }
 
+    // Smart entry checks are advisory only. They never overwrite existing Entry behavior.
+    function normalizeSmartMatchValue(value) {
+      return String(value || "").trim().toLowerCase().replace(/[\s\-()\.\/]/g, "");
+    }
+    function getSmartCustomerMatches(data = {}) {
+      const phone = normalizeSmartMatchValue(data.phone);
+      const docNumber = normalizeSmartMatchValue(data.docNumber);
+      const name = normalizeSmartMatchValue(data.name);
+      return (cachedAppointments || []).filter(item => {
+        if (editingDocId && item.id === editingDocId) return false;
+        const samePhone = phone && normalizeSmartMatchValue(item.phone) === phone;
+        const sameDoc = docNumber && normalizeSmartMatchValue(item.docNumber) === docNumber;
+        const sameName = name && normalizeSmartMatchValue(item.name) === name;
+        return sameDoc || samePhone || (sameName && (phone || docNumber));
+      }).sort((a, b) => {
+        const time = item => item.createdAt?.toMillis?.() || new Date(item.date || item.appointmentDate || 0).getTime() || 0;
+        return time(b) - time(a);
+      });
+    }
+    function getSmartStatusSuggestion(data = {}) {
+      const current = String(data.customerStatus || data.caseStatus || "Pending").trim();
+      const today = todayISO();
+      if (data.appointmentDate && data.appointmentDate < today && !["Completed", "Done", "Cancel", "Ongoing"].includes(current)) return "Ongoing";
+      if (data.expiryDate && data.alertDays != null && !isVisaExpiryExcludedStatus(data)) {
+        const expiry = new Date(data.expiryDate); expiry.setHours(0, 0, 0, 0);
+        const days = Math.ceil((expiry - new Date(today + "T00:00:00")) / 86400000);
+        if (days >= 0 && days <= Number(data.alertDays) && current === "Pending") return "Noticed";
+      }
+      return "";
+    }
+    async function runSmartEntryChecks(data = {}) {
+      const matches = getSmartCustomerMatches(data);
+      if (matches.length) {
+        const latest = matches[0];
+        showToast(`🔎 Smart Match: ${latest.name || "Customer"} · ${latest.phone || ""} · Status: ${getCaseStatus(latest)}`, "info");
+      }
+
+      const sameAppointment = matches.filter(item => {
+        const sameService = normalizeSmartMatchValue(item.serviceType) === normalizeSmartMatchValue(data.serviceType);
+        const sameDate = data.appointmentDate && item.appointmentDate === data.appointmentDate;
+        const sameIdentity = (data.docNumber && normalizeSmartMatchValue(item.docNumber) === normalizeSmartMatchValue(data.docNumber)) || normalizeSmartMatchValue(item.phone) === normalizeSmartMatchValue(data.phone);
+        return sameIdentity && sameService && sameDate && String(item.customerStatus || item.caseStatus || "").toLowerCase() !== "cancel";
+      });
+      if (sameAppointment.length) {
+        const existing = sameAppointment[0];
+        const proceed = confirm(`⚠️ Duplicate Warning\n\nဒီ Customer အတွက် တူညီသော Service / Appointment Date ရှိပြီးသားပါ။\nInvoice: ${existing.invoiceId || existing.id}\nStatus: ${getCaseStatus(existing)}\n\nဆက်ပြီး Save လုပ်မလား?`);
+        if (!proceed) return false;
+      }
+
+      const hasCurrentFiles = Array.from($("customerFiles")?.files || []).length > 0 || accumulatedCustomerFiles.length > 0;
+      const hasSavedFiles = getExistingDocumentLinks().length > 0;
+      const documentIssues = [];
+      if (!data.docNumber) documentIssues.push("Passport / Work Permit No. မပါသေးပါ");
+      if (!hasCurrentFiles && !hasSavedFiles) documentIssues.push("Customer Document ပုံ/PDF မပါသေးပါ");
+      if (documentIssues.length) {
+        const proceed = confirm(`📄 Document Completeness Check\n\n${documentIssues.join("\n")}\n\nDocument မပြည့်သေးဘဲ ဆက် Save လုပ်မလား?`);
+        if (!proceed) return false;
+      }
+
+      const suggestedStatus = getSmartStatusSuggestion(data);
+      if (suggestedStatus && suggestedStatus !== data.customerStatus) {
+        showToast(`💡 Status Suggestion: ${suggestedStatus} သို့ ပြောင်းရန် စဉ်းစားပါ`, "info");
+      }
+      return true;
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); 
       if (currentRole === "guest" || currentRole === "finance") return;
@@ -6493,6 +6588,8 @@
         return;
       }
       // -------------------------------------------------------------
+
+      if (!(await runSmartEntryChecks(data))) return;
 
       const providerType = data.serviceProviderSettlementType;
       const providerAmount = Number(data.serviceProviderSettlementAmount || 0);
@@ -6612,10 +6709,12 @@
           const beforeEdit = editedAppt ? { ...editedAppt } : {};
           await setDoc(doc(db, "appointments", editingDocId), data, { merge: true });
           await syncSettlementRecords(editingDocId, { ...beforeEdit, ...data });
-          await writeAuditLog("update", editingDocId, beforeEdit, { ...beforeEdit, ...data }, ["caseStatus","customerStatus","sourceName","sourceStatus","agentCommission","handlerName","handlerSettlementType","handlerSettlementAmount","handlerSettlementStatus","settlementStatus"]);
+          await writeAuditLog("update", editingDocId, beforeEdit, { ...beforeEdit, ...data }, Object.keys(data));
           notifyAppointmentChange(editingDocId, "update");
           lastSavedDocId = editingDocId; 
           lastSavedData = { ...data, id: editingDocId };
+          // A saved record must never be shadowed by an older Entry Preview.
+          if (entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === String(data.invoiceId || editingDocId).toUpperCase()) entryPreviewData = null;
           
           messageDiv.textContent = "✅ Updated! Invoice ID: " + (data.invoiceId || invoiceId); 
           messageDiv.className = "message success";
@@ -6660,10 +6759,11 @@
           if (existingEntrySnap.exists()) await setDoc(doc(db, "appointments", invoiceId), data, { merge: true });
           else await setDoc(doc(db, "appointments", invoiceId), data);
           await syncSettlementRecords(invoiceId, data);
-          await writeAuditLog("create", invoiceId, {}, data, ["caseStatus","customerStatus","sourceName","sourceStatus","agentCommission","handlerName","handlerSettlementType","handlerSettlementAmount","handlerSettlementStatus","settlementStatus"]);
+          await writeAuditLog("create", invoiceId, {}, data, Object.keys(data));
           notifyAppointmentChange(invoiceId, "create");
           lastSavedDocId = invoiceId; 
           lastSavedData = { ...data, id: invoiceId };
+          if (entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === String(invoiceId).toUpperCase()) entryPreviewData = null;
           
           messageDiv.textContent = "✅ Saved! Invoice ID: " + invoiceId; 
           messageDiv.className = "message success";
@@ -8942,7 +9042,7 @@
       toggleIds.forEach(id => { const el = $(id); if (el) el.style.display = "none"; });
       const kind = String(selectedValue || "").split(":")[0];
       let activeId = "";
-      if (kind === "promptpay") activeId = "invoiceNoteTogglePromptPay";
+      if (/^promptpay\d*$/i.test(kind)) activeId = "invoiceNoteTogglePromptPay";
       else if (kind === "mmqr") activeId = "invoiceNoteToggleMmQr";
       else if (kind === "bank") activeId = currency === "MMK" ? "invoiceNoteToggleMyanmarBank" : "invoiceNoteToggleThaiBank";
       if (activeId && $(activeId)) $(activeId).style.display = "inline-flex";
@@ -8956,8 +9056,8 @@
       const kind = String(selectedValue || "").split(":")[0];
       let note = "";
       let enabled = false;
-      if (kind === "promptpay") {
-        note = paymentSettings.promptPayNote || "";
+      if (/^promptpay\d*$/i.test(kind)) {
+        note = /^promptpay2$/i.test(kind) ? (paymentSettings.promptPayNote2 || "") : (paymentSettings.promptPayNote || "");
         enabled = $("showPromptPayNoteOnInvoice")?.checked !== false;
       } else if (kind === "mmqr") {
         note = paymentSettings.mmQrNote || "";
@@ -8976,14 +9076,16 @@
       const isMmk = currency === "MMK";
       const options = [];
       if (!isMmk) {
-        String(paymentSettings.promptPayId || "").split("\n").map(line => line.trim()).filter(Boolean).forEach(line => {
+        const addPromptPayGroup = (rawSettings, group) => String(rawSettings || "").split("\n").map(line => line.trim()).filter(Boolean).forEach(line => {
           const parts = line.split("=").map(part => part.trim());
           if (parts.length >= 2) {
             const idAndName = parts[1].split("|").map(part => part.trim());
             const name = (parts.slice(2).join("=").split("|")[0].trim()) || idAndName[1] || parts[0];
-            options.push({ value: `promptpay:${line}`, label: `QR · ${parts[0]} · ${name}`, kind: "promptpay", raw: line });
+            options.push({ value: `promptpay${group}:${line}`, label: `QR · ${parts[0]} · ${name}`, kind: "promptpay", raw: line });
           }
         });
+        addPromptPayGroup(paymentSettings.promptPayId, 1);
+        addPromptPayGroup(paymentSettings.promptPayId2, 2);
       } else {
         String(paymentSettings.mmQRs || "").split("\n").map(line => line.trim()).filter(Boolean).forEach(line => {
           const firstEq = line.indexOf("=");
@@ -9034,15 +9136,25 @@
 
       try {
         await inlineInvoiceLogo();
-        let data = entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === id
+        const cachedData = (cachedAppointments || []).find(x => (x.invoiceId || x.id || "").toUpperCase() === id);
+        const previewData = entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === id && !cachedData
           ? entryPreviewData
-          : cachedAppointments.find(x => (x.invoiceId || x.id || "").toUpperCase() === id);
+          : null;
+        let data = previewData || cachedData;
         let createdAt = new Date();
 
-        if (!data) {
-          const snap = await getDoc(doc(db, "appointments", id));
-          if (!snap.exists()) { msg.textContent = "အဲ့ဒီ Invoice ID နဲ့ Appointment မတွေ့ပါ"; msg.className = "message error"; return; }
-          data = snap.data();
+        if (!previewData) {
+          // Saved Invoice များကို Firestore မှ နောက်ဆုံး Data ပြန်ဖတ်မည်။
+          // Dashboard cache ရှိလျှင် Firestore document ID ကို သုံးသဖြင့် invoice ID query ထက် မြန်သည်။
+          const firestoreId = cachedData?.id || id;
+          const snap = await getDoc(doc(db, "appointments", firestoreId));
+          if (snap.exists()) {
+            data = { id: snap.id, ...snap.data() };
+          } else if (!data) {
+            const fallbackSnap = await getDocs(query(collection(db, "appointments"), where("invoiceId", "==", id), limit(1)));
+            if (!fallbackSnap.empty) data = { id: fallbackSnap.docs[0].id, ...fallbackSnap.docs[0].data() };
+          }
+          if (!data) { msg.textContent = "အဲ့ဒီ Invoice ID နဲ့ Appointment မတွေ့ပါ"; msg.className = "message error"; return; }
           if (data.createdAt?.toDate) createdAt = data.createdAt.toDate();
         } else {
           if (data.createdAt?.toDate) createdAt = data.createdAt.toDate();
@@ -9221,11 +9333,14 @@
             let promptPayNumber = "";
             let mmQrAccountName = "";
 
-            if (cur === "THB" && paymentSettings.promptPayId) {
+            if (cur === "THB" && (paymentSettings.promptPayId || paymentSettings.promptPayId2)) {
                 const paymentName = pType.trim().toLowerCase();
-                const lines = paymentSettings.promptPayId.split("\n").map(x => x.trim()).filter(Boolean);
+                const promptPayGroup = /^promptpay2$/i.test(paymentAccountKind) ? 2 : 1;
+                const promptPayRaw = promptPayGroup === 2 ? (paymentSettings.promptPayId2 || "") : (paymentSettings.promptPayId || "");
+                const lines = promptPayRaw.split("\n").map(x => x.trim()).filter(Boolean);
                 let promptPayAccountName = "PromptPay";
-                const selectedPromptPayLine = paymentAccountKind === "promptpay" ? selectedPaymentAccount.slice("promptpay:".length) : "";
+                const selectedPromptPayPrefix = paymentAccountKind === "promptpay" ? "promptpay:" : `promptpay${promptPayGroup}:`;
+                const selectedPromptPayLine = /^promptpay\d*$/i.test(paymentAccountKind) ? selectedPaymentAccount.slice(selectedPromptPayPrefix.length) : "";
                 const selectedPromptPayKey = selectedPromptPayLine ? selectedPromptPayLine.split("=")[0].trim().toLowerCase() : "";
                 if (paymentSettings.promptPayId.includes("=")) {
                     for (const line of lines) {
@@ -9379,11 +9494,14 @@
       const previewId = ($("invoiceId")?.value.trim() || `PREVIEW-${compactDate()}-${rand4()}`).toUpperCase();
       if ($("invoiceId")) $("invoiceId").value = previewId;
       const total = Number($("price")?.value || 0), deposit = Number($("depositAmount")?.value || 0);
+      const selectedPaymentOption = $("paymentType")?.selectedOptions?.[0];
+      const previewPaymentType = selectedPaymentOption?.dataset?.paymentType || $("paymentType")?.value || "-";
+      const previewPaymentAccount = getSelectedPaymentAccount(selectedPaymentOption, previewPaymentType);
       entryPreviewData = {
         id: previewId, invoiceId: previewId,
         date: $("date")?.value || todayISO(), appointmentDate: $("appointmentDate")?.value || "", appointmentTime: getAppointmentTimeValue(),
         name: $("name")?.value.trim() || "-", phone: $("phone")?.value.trim() || "-", location: $("location")?.value || "-",
-        serviceType: $("serviceType")?.value || "-", servicePackage: $("servicePackage")?.value || null, paymentType: $("paymentType")?.value || "-",
+        serviceType: $("serviceType")?.value || "-", servicePackage: $("servicePackage")?.value || null, paymentType: previewPaymentType, paymentAccount: previewPaymentAccount, bankAccount: previewPaymentAccount,
         customerStatus: $("customerStatus")?.value || "Pending", remark: $("remark")?.value.trim() || null,
         price: total, discountAmount: Number($("discountAmount")?.value || 0), depositAmount: deposit, balanceAmount: Math.max(total - Number($("discountAmount")?.value || 0) - deposit, 0), currency: $("currency")?.value || "THB",
         exchangeRate: Number($("exchangeRate")?.value || 0), paymentStatus: $("paymentStatus")?.value || (deposit >= total && total > 0 ? "paid" : deposit > 0 ? "partial" : "unpaid")
