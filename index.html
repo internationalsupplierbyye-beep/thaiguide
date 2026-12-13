@@ -2733,11 +2733,18 @@
               </div>
               <div class="settings-two-column-grid">
                 <div class="settings-block">
-                  <h4>PromptPay IDs <span class="settings-optional">THB</span></h4>
+                  <h4>PromptPay IDs 1 <span class="settings-optional">THB</span></h4>
                   <textarea id="settingPromptPay" rows="5" placeholder="PP (KTB) = 0840179525 = AUNG AUNG | KTB PromptPay\nPP (SCB) = 1101700123456 = SU SU | SCB PromptPay"></textarea>
                   <small><b>ဘဏ်/Payment Type = PromptPay ID = အကောင့်ပိုင်ရှင်အမည် | Application Name</b> ပုံစံရေးပါ။ Application Name မထည့်လျှင် အရင် format အတိုင်းလည်း ရပါသည်။</small>
-                  <label for="settingPromptPayNote" style="display:block;margin-top:8px;">PromptPay Note</label>
+                  <label for="settingPromptPayNote" style="display:block;margin-top:8px;">PromptPay Note 1</label>
                   <textarea id="settingPromptPayNote" rows="2" placeholder="PromptPay ဖြင့် ငွေလွှဲပြီးပါက Screenshot ပေးပို့ပါ။"></textarea>
+                </div>
+                <div class="settings-block">
+                  <h4>PromptPay IDs 2 <span class="settings-optional">THB</span></h4>
+                  <textarea id="settingPromptPay2" rows="5" placeholder="PP (KTB 2) = 0840179525 = AUNG AUNG | KTB PromptPay 2\nPP (SCB 2) = 1101700123456 = SU SU | SCB PromptPay 2"></textarea>
+                  <small><b>ဘဏ်/Payment Type = PromptPay ID = အကောင့်ပိုင်ရှင်အမည် | Application Name</b> ပုံစံအတိုင်း တစ်ကြောင်းစီရေးပါ။</small>
+                  <label for="settingPromptPayNote2" style="display:block;margin-top:8px;">PromptPay Note 2</label>
+                  <textarea id="settingPromptPayNote2" rows="2" placeholder="PromptPay IDs 2 အတွက် ငွေလွှဲပြီးပါက ပြသမည့် Note"></textarea>
                 </div>
                 <div class="settings-block">
                   <h4>Myanmar Pay QR Links <span class="settings-optional">MMK</span></h4>
@@ -3027,6 +3034,39 @@
       </div>
     </div>
 
+    <div id="duplicateFreshnessModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="duplicateFreshnessTitle">
+      <div class="modal-content" style="max-width:520px;width:calc(100% - 28px);overflow:hidden;">
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:4px 2px 14px;border-bottom:1px solid #e2e8f0;">
+          <div style="width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:linear-gradient(135deg,#fef3c7,#fde68a);font-size:22px;box-shadow:0 6px 16px rgba(245,158,11,.18);">↻</div>
+          <div><h3 id="duplicateFreshnessTitle" style="margin:0;color:#92400e;font-size:17px;">မူရင်း Appointment Data ပြောင်းထားပါသည်</h3><div style="margin-top:4px;color:#64748b;font-size:12px;">Firestore မှ နောက်ဆုံး Data ကို စစ်ဆေးပြီးပါပြီ။</div></div>
+        </div>
+        <div class="modal-body" style="padding:16px 2px 4px;">
+          <p style="margin:0;color:#334155;line-height:1.7;font-size:14px;">မူရင်း Appointment ကို တခြားသူက Update လုပ်ထားပါတယ်။ နောက်ဆုံး Firestore Data ကို Duplicate Entry ထဲ ပြန်ယူမလား?</p>
+          <div id="duplicateFreshnessInfo" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;line-height:1.6;"></div>
+          <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap;">
+            <button class="btn btn-outline" type="button" id="duplicateFreshnessCancel">Cancel · လက်ရှိ Data သုံးမည်</button>
+            <button class="btn btn-primary" type="button" id="duplicateFreshnessConfirm">OK · Latest Data ယူမည်</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="appConfirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
+      <div class="modal-content" style="max-width:510px;width:calc(100% - 28px);overflow:hidden;">
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:4px 2px 14px;border-bottom:1px solid #e2e8f0;">
+          <div id="appConfirmIcon" style="width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:linear-gradient(135deg,#fee2e2,#fecaca);font-size:21px;box-shadow:0 6px 16px rgba(239,68,68,.16);">!</div>
+          <div><h3 id="appConfirmTitle" style="margin:0;color:#991b1b;font-size:17px;">အတည်ပြုရန်</h3><div id="appConfirmSubtitle" style="margin-top:4px;color:#64748b;font-size:12px;">လုပ်ဆောင်ချက်ကို ဆက်လုပ်မလား?</div></div>
+        </div>
+        <div class="modal-body" style="padding:16px 2px 4px;">
+          <div id="appConfirmMessage" style="color:#334155;line-height:1.75;font-size:14px;white-space:pre-line;"></div>
+          <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap;">
+            <button class="btn btn-outline" type="button" id="appConfirmCancel">Cancel</button>
+            <button class="btn btn-danger" type="button" id="appConfirmOk">OK · ဆက်လုပ်မည်</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -3094,7 +3134,7 @@
 လူကြီးမင်း {name} ရဲ့ {serviceType} ဝန်ဆောင်မှုသည် {expiryDate} ရက်ပိုင်းတွင် သက်တမ်းပြီးဆုံးမယ်လို့ မျှော်လင့်ပါတယ် ခင်ဗျ။ ဆက်လက်ပြီး သက်တမ်းတိုးဝန်ဆောင်မှုရယူလိုပါက ထိုင်းလမ်းညွှန်ဘက်မှ စီစဉ်ပေးပါ့မယ် ခင်ဗျ။ စီစဉ်ပေးဖို့လိုအပ်ပါက အကြောင်းပြန်ပေးနိုင်ပါတယ် ခင်ဗျ။
 
 ကျေးဇူးအထူးတင်ပါတယ် ခင်ဗျ။`;
-    let paymentSettings = { promptPayId: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
+    let paymentSettings = { promptPayId: "", promptPayId2: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", promptPayNote2: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
     let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null };
     let autoCancelPromise = null;
     let invoiceLogoDataUrl = "";
@@ -3289,7 +3329,7 @@
     function getSelectedPaymentAccount(option, paymentType = "") {
       const accountValue = String(option?.dataset?.accountValue || "").trim();
       const kind = String(option?.dataset?.paymentType || paymentType || "").trim().toLowerCase();
-      const isAccountPayment = kind === "bank transfer" || kind === "qr payment" || /^(bank|promptpay|mmqr):/i.test(accountValue);
+      const isAccountPayment = kind === "bank transfer" || kind === "qr payment" || /^(bank|promptpay\d*|mmqr):/i.test(accountValue);
       return isAccountPayment && accountValue ? accountValue : null;
     }
     function getInvoicePaymentLabel(data = {}) {
@@ -3302,8 +3342,10 @@
       //   PromptPay (KTB) = number = name     -> PromptPay (KTB)
       //   KBZ Bank | holder | account number  -> KBZ Bank
       const match = selectedAccount.match(/^(promptpay|mmqr|bank):(.+)$/i);
-      const kind = match ? match[1].toLowerCase() : "";
-      const raw = (match ? match[2] : selectedAccount).trim();
+      const groupedPromptPayMatch = selectedAccount.match(/^(promptpay\d*):(.+)$/i);
+      const effectiveMatch = groupedPromptPayMatch || match;
+      const kind = effectiveMatch ? effectiveMatch[1].toLowerCase() : "";
+      const raw = (effectiveMatch ? effectiveMatch[2] : selectedAccount).trim();
       let channelName = "";
       let inlineDisplayName = "";
       if (kind === "bank") {
@@ -3315,7 +3357,7 @@
         channelName = equalParts.shift()?.trim() || "";
         const details = equalParts.join("=").split("|").map(part => part.trim());
         inlineDisplayName = details[2] || "";
-      } else if (kind === "promptpay") {
+      } else if (/^promptpay\d*$/i.test(kind)) {
         const equalParts = raw.split("=");
         channelName = equalParts.shift()?.trim() || "";
         const details = equalParts.join("=").split("|").map(part => part.trim());
@@ -3331,7 +3373,7 @@
       if (!inlineDisplayName) {
         let configuredLines = "";
         if (kind === "mmqr") configuredLines = paymentSettings.mmQRs || "";
-        else if (kind === "promptpay") configuredLines = paymentSettings.promptPayId || "";
+        else if (/^promptpay\d*$/i.test(kind)) configuredLines = /^promptpay2$/i.test(kind) ? (paymentSettings.promptPayId2 || "") : (paymentSettings.promptPayId || "");
         else if (kind === "bank") configuredLines = data.currency === "MMK" ? (paymentSettings.myanmarBanks || "") : (paymentSettings.thaiBanks || "");
         const currentLine = String(configuredLines).split("\n").map(line => line.trim()).find(line => {
           const separator = kind === "bank" ? "|" : "=";
@@ -3587,7 +3629,11 @@
       dashboardLaunchHandled = true;
       history.replaceState(null, "", window.location.pathname + window.location.search);
       if (m[1] === "edit") startEditAppointment(a);
-      else if (m[1] === "duplicate") { duplicateAppointment(a); verifyDuplicateSourceFreshness(a); }
+      else if (m[1] === "duplicate") {
+        // Fill immediately from Dashboard data; freshness verification runs in the background.
+        duplicateAppointment(a);
+        verifyDuplicateSourceFreshness(a);
+      }
       else { $("invoiceDocId").value = a.invoiceId || a.id; document.querySelector('.tab-btn[data-tab="invoice"]').click(); loadInvoice(); }
     }
     async function handleEntryPreviewHash() {
@@ -3599,11 +3645,27 @@
         const previewId = previewMatch[1] ? decodeURIComponent(previewMatch[1]) : "";
         const payload = raw ? JSON.parse(raw) : null;
         entryPreviewData = payload?.data || null;
+        // Older drafts stored the full promptpay account line in paymentType.
+        // Convert them on load so unsaved previews use the same display path as saved invoices.
+        if (entryPreviewData) {
+          const rawPayment = String(entryPreviewData.paymentType || "");
+          if (!entryPreviewData.paymentAccount && /^(promptpay\d*|mmqr|bank):/i.test(rawPayment)) {
+            entryPreviewData.paymentAccount = rawPayment;
+            entryPreviewData.bankAccount = rawPayment;
+            entryPreviewData.paymentType = /^(promptpay\d*)/i.test(rawPayment) || /^mmqr:/i.test(rawPayment) ? "QR Payment" : "Bank Transfer";
+          }
+        }
         localStorage.removeItem("thailandGuideEntryPreview");
         sessionStorage.removeItem("thailandGuideEntryPreview");
         if (!entryPreviewData && previewId) {
           const draftSnap = await getDoc(doc(db, "appointments", previewId));
           if (draftSnap.exists() && draftSnap.data()?.isDraft) entryPreviewData = { id: draftSnap.id, ...draftSnap.data() };
+        }
+        if (entryPreviewData && !entryPreviewData.paymentAccount && /^(promptpay\d*|mmqr|bank):/i.test(String(entryPreviewData.paymentType || ""))) {
+          const rawPayment = String(entryPreviewData.paymentType);
+          entryPreviewData.paymentAccount = rawPayment;
+          entryPreviewData.bankAccount = rawPayment;
+          entryPreviewData.paymentType = /^(promptpay\d*)/i.test(rawPayment) || /^mmqr:/i.test(rawPayment) ? "QR Payment" : "Bank Transfer";
         }
         if (!entryPreviewData) return showToast("Preview data မတွေ့ပါ။ Entry မှာ ပြန်စမ်းပါ", "error");
         if (!entryPreviewData?.invoiceId) return showToast("Preview data မပြည့်စုံပါ", "error");
@@ -3707,14 +3769,14 @@
     $("loginBtn").addEventListener("click", async () => {
       const email = $("loginEmail").value.trim();
       const pwd = $("loginPassword").value;
-      if (!email || !pwd) return alert("Email / Password ဖြည့်ပေးပါ");
+      if (!email || !pwd) return showAppNotice("Email / Password ဖြည့်ပေးပါ", { title: "Login အချက်အလက်လိုအပ်ပါသည်" });
 
       $("loginBtn").disabled = true;
       $("loginBtn").textContent = "Logging in...";
       try {
         await signInWithEmailAndPassword(auth, email, pwd);
       } catch (e) {
-        alert("Login Error: " + e.message);
+        showAppNotice("Login Error: " + e.message, { title: "Login မအောင်မြင်ပါ", subtitle: "Email နှင့် Password ကို ပြန်စစ်ပါ။" });
         $("loginBtn").disabled = false;
         $("loginBtn").textContent = "Login";
       }
@@ -4296,11 +4358,13 @@
       }
 
       if ($("settingPromptPay")) $("settingPromptPay").value = paymentSettings.promptPayId || "";
+      if ($("settingPromptPay2")) $("settingPromptPay2").value = paymentSettings.promptPayId2 || "";
       if ($("settingMmQRs")) $("settingMmQRs").value = paymentSettings.mmQRs || "";
       if ($("settingThaiBanks")) $("settingThaiBanks").value = paymentSettings.thaiBanks || "";
       if ($("settingMyanmarBanks")) $("settingMyanmarBanks").value = paymentSettings.myanmarBanks || "";
       if ($("settingPaymentChannelNames")) $("settingPaymentChannelNames").value = paymentSettings.paymentChannelNames || "";
       if ($("settingPromptPayNote")) $("settingPromptPayNote").value = paymentSettings.promptPayNote || "";
+      if ($("settingPromptPayNote2")) $("settingPromptPayNote2").value = paymentSettings.promptPayNote2 || "";
       if ($("settingMmQrNote")) $("settingMmQrNote").value = paymentSettings.mmQrNote || "";
       if ($("settingThaiBankNote")) $("settingThaiBankNote").value = paymentSettings.thaiBankNote || "";
       if ($("settingMyanmarBankNote")) $("settingMyanmarBankNote").value = paymentSettings.myanmarBankNote || "";
@@ -4380,11 +4444,13 @@
       telegramSettings.threadDoc = $("tgThreadDoc").value.trim();
       
       paymentSettings.promptPayId = $("settingPromptPay").value.trim();
+      paymentSettings.promptPayId2 = $("settingPromptPay2")?.value.trim() || "";
       paymentSettings.mmQRs = $("settingMmQRs").value.trim();
       paymentSettings.thaiBanks = $("settingThaiBanks")?.value.trim() || "";
       paymentSettings.myanmarBanks = $("settingMyanmarBanks")?.value.trim() || "";
       paymentSettings.paymentChannelNames = $("settingPaymentChannelNames")?.value.trim() || "";
       paymentSettings.promptPayNote = $("settingPromptPayNote")?.value.trim() || "";
+      paymentSettings.promptPayNote2 = $("settingPromptPayNote2")?.value.trim() || "";
       paymentSettings.mmQrNote = $("settingMmQrNote")?.value.trim() || "";
       paymentSettings.thaiBankNote = $("settingThaiBankNote")?.value.trim() || "";
       paymentSettings.myanmarBankNote = $("settingMyanmarBankNote")?.value.trim() || "";
@@ -4620,7 +4686,7 @@
             <div class="phone-suggest-item" data-idx="${i}" style="padding:8px 10px; border-bottom:1px solid #f1f5f9; font-size:12px;">
               <strong>${d.name || "-"}</strong> — ${d.phone}
               ${d.docNumber ? `<span style="color:var(--muted);"> · Passport: ${d.docNumber}</span>` : ""}
-              <span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${d.serviceType || "Service -"}${d.servicePackage ? ` · ${d.servicePackage}` : ""} · ${d.invoiceId || d._recordId || ""}${d.date ? ` · Entry: ${formatSystemDateDisplay(d.date)}` : ""}</span>
+              <span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${d.serviceType || "Service -"}${d.servicePackage ? ` · ${d.servicePackage}` : ""} · ${d.invoiceId || d._recordId || ""}${d.date ? ` · Entry: ${formatSystemDateDisplay(d.date)}` : ""} · Status: ${d.customerStatus || d.caseStatus || "-"}</span>
               <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;"><button type="button" class="btn-mini phone-use-old" data-idx="${i}" style="padding:4px 9px;font-size:10px;">UPDATE</button><button type="button" class="btn-mini phone-use-duplicate" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#fcd34d;">DUPLICATE</button><button type="button" class="btn-mini phone-use-new" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">NEW</button></div>
             </div>
           `).join("");
@@ -4676,7 +4742,7 @@
           matches.sort((a, b) => recordTime(b) - recordTime(a));
           if (!matches.length) { box.style.display = "none"; box.innerHTML = ""; return; }
           const safe = (v) => String(v || "").replace(/[&<>\"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]));
-          box.innerHTML = matches.map((d, i) => `<div class="doc-suggest-item" data-idx="${i}" style="padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;"><strong>${safe(d.docNumber || "-")}</strong> · ${safe(d.name || "-")}<span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${safe(d.serviceType || "Service -")}${d.servicePackage ? ` · ${safe(d.servicePackage)}` : ""} · ${safe(d.phone || "")}${d.date ? ` · Entry: ${safe(formatSystemDateDisplay(d.date))}` : ""}</span><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;"><button type="button" class="btn-mini doc-use-old" data-idx="${i}" style="padding:4px 9px;font-size:10px;">UPDATE</button><button type="button" class="btn-mini doc-use-duplicate" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#fcd34d;">DUPLICATE</button><button type="button" class="btn-mini doc-use-new" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">NEW</button></div></div>`).join("");
+          box.innerHTML = matches.map((d, i) => `<div class="doc-suggest-item" data-idx="${i}" style="padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;"><strong>${safe(d.docNumber || "-")}</strong> · ${safe(d.name || "-")}<span style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">${safe(d.serviceType || "Service -")}${d.servicePackage ? ` · ${safe(d.servicePackage)}` : ""} · ${safe(d.phone || "")}${d.date ? ` · Entry: ${safe(formatSystemDateDisplay(d.date))}` : ""} · Status: ${safe(d.customerStatus || d.caseStatus || "-")}</span><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;"><button type="button" class="btn-mini doc-use-old" data-idx="${i}" style="padding:4px 9px;font-size:10px;">UPDATE</button><button type="button" class="btn-mini doc-use-duplicate" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#fcd34d;">DUPLICATE</button><button type="button" class="btn-mini doc-use-new" data-idx="${i}" style="padding:4px 9px;font-size:10px;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">NEW</button></div></div>`).join("");
           box.style.display = "block";
           box.querySelectorAll(".doc-suggest-item").forEach((el) => {
             el.addEventListener("mouseenter", () => el.style.background = "#f8fafc");
@@ -5819,6 +5885,7 @@
           renderDocumentPreviews(accumulatedCustomerFiles, getExistingDocumentLinks());
           if ($("name").value || $("docNumber").value) {
               let foundExisting = false;
+              let foundExistingStatus = "";
               let docToSearch = $("docNumber").value.trim();
               
               // Database ထဲတွင် Passport/Work Permit နံပါတ်ဖြင့် ဖောက်သည်ဟောင်း ရှိမရှိ ရှာဖွေခြင်း
@@ -5853,6 +5920,7 @@
                               else $("location").value = latestData.location;
                           }
                           foundExisting = true;
+                          foundExistingStatus = latestData.customerStatus || latestData.caseStatus || "-";
                       }
                   } catch (e) {
                       console.error("Customer search error:", e);
@@ -5860,7 +5928,7 @@
               }
 
               if (foundExisting) {
-                  msg.textContent = `✨ OCR အောင်မြင်ပါသည်။ (ဖောက်သည်ဟောင်းဖြစ်၍ အချက်အလက်များပါ အလိုအလျောက် ဖြည့်သွင်းပေးထားပါသည်)`;
+                  msg.textContent = `✨ OCR အောင်မြင်ပါသည်။ (ဖောက်သည်ဟောင်းဖြစ်၍ အချက်အလက်များပါ အလိုအလျောက် ဖြည့်သွင်းပေးထားပါသည်) · Status: ${foundExistingStatus}`;
               } else {
                   msg.textContent = `✨ Google AI Auto-fill အောင်မြင်ပါသည်။`;
               }
@@ -6367,7 +6435,7 @@
         }
         input.value = "";
         statusEl.textContent = failures.length ? `⚠️ ${addedLinks.length} ဖိုင်သိမ်းပြီး၊ ${failures.length} ခု မအောင်မြင်ပါ` : `✅ ${addedLinks.length} ဖိုင် ထပ်တင်ပြီးပါပြီ`;
-        if (failures.length) alert(failures.join("\n"));
+        if (failures.length) showAppNotice(failures.join("\n"), { title: "Upload ရလဒ်", subtitle: "ဖိုင်အချို့ Upload မအောင်မြင်ပါ။" });
         refresh();
       } catch (error) {
         statusEl.textContent = "❌ Upload မအောင်မြင်ပါ: " + error.message;
@@ -6391,6 +6459,72 @@
       } catch (e) {
         console.error("Sheet sync error:", e);
       }
+    }
+
+    // Smart entry checks are advisory only. They never overwrite existing Entry behavior.
+    function normalizeSmartMatchValue(value) {
+      return String(value || "").trim().toLowerCase().replace(/[\s\-()\.\/]/g, "");
+    }
+    function getSmartCustomerMatches(data = {}) {
+      const phone = normalizeSmartMatchValue(data.phone);
+      const docNumber = normalizeSmartMatchValue(data.docNumber);
+      const name = normalizeSmartMatchValue(data.name);
+      return (cachedAppointments || []).filter(item => {
+        if (editingDocId && item.id === editingDocId) return false;
+        const samePhone = phone && normalizeSmartMatchValue(item.phone) === phone;
+        const sameDoc = docNumber && normalizeSmartMatchValue(item.docNumber) === docNumber;
+        const sameName = name && normalizeSmartMatchValue(item.name) === name;
+        return sameDoc || samePhone || (sameName && (phone || docNumber));
+      }).sort((a, b) => {
+        const time = item => item.createdAt?.toMillis?.() || new Date(item.date || item.appointmentDate || 0).getTime() || 0;
+        return time(b) - time(a);
+      });
+    }
+    function getSmartStatusSuggestion(data = {}) {
+      const current = String(data.customerStatus || data.caseStatus || "Pending").trim();
+      const today = todayISO();
+      if (data.appointmentDate && data.appointmentDate < today && !["Completed", "Done", "Cancel", "Ongoing"].includes(current)) return "Ongoing";
+      if (data.expiryDate && data.alertDays != null && !isVisaExpiryExcludedStatus(data)) {
+        const expiry = new Date(data.expiryDate); expiry.setHours(0, 0, 0, 0);
+        const days = Math.ceil((expiry - new Date(today + "T00:00:00")) / 86400000);
+        if (days >= 0 && days <= Number(data.alertDays) && current === "Pending") return "Noticed";
+      }
+      return "";
+    }
+    async function runSmartEntryChecks(data = {}) {
+      const matches = getSmartCustomerMatches(data);
+      if (matches.length) {
+        const latest = matches[0];
+        showToast(`🔎 Smart Match: ${latest.name || "Customer"} · ${latest.phone || ""} · Status: ${getCaseStatus(latest)}`, "info");
+      }
+
+      const sameAppointment = matches.filter(item => {
+        const sameService = normalizeSmartMatchValue(item.serviceType) === normalizeSmartMatchValue(data.serviceType);
+        const sameDate = data.appointmentDate && item.appointmentDate === data.appointmentDate;
+        const sameIdentity = (data.docNumber && normalizeSmartMatchValue(item.docNumber) === normalizeSmartMatchValue(data.docNumber)) || normalizeSmartMatchValue(item.phone) === normalizeSmartMatchValue(data.phone);
+        return sameIdentity && sameService && sameDate && String(item.customerStatus || item.caseStatus || "").toLowerCase() !== "cancel";
+      });
+      if (sameAppointment.length) {
+        const existing = sameAppointment[0];
+        const proceed = await showAppConfirm(`ဒီ Customer အတွက် တူညီသော Service / Appointment Date ရှိပြီးသားပါ။\nInvoice: ${existing.invoiceId || existing.id}\nStatus: ${getCaseStatus(existing)}\n\nဆက်ပြီး Save လုပ်မလား?`, { title: "Duplicate Warning", subtitle: "တူညီသော Appointment ရှိပြီးသားဖြစ်ပါသည်။", danger: false, okText: "OK · Save ဆက်လုပ်မည်" });
+        if (!proceed) return false;
+      }
+
+      const hasCurrentFiles = Array.from($("customerFiles")?.files || []).length > 0 || accumulatedCustomerFiles.length > 0;
+      const hasSavedFiles = getExistingDocumentLinks().length > 0;
+      const documentIssues = [];
+      if (!data.docNumber) documentIssues.push("Passport / Work Permit No. မပါသေးပါ");
+      if (!hasCurrentFiles && !hasSavedFiles) documentIssues.push("Customer Document ပုံ/PDF မပါသေးပါ");
+      if (documentIssues.length) {
+        const proceed = await showAppConfirm(`${documentIssues.join("\n")}\n\nDocument မပြည့်သေးဘဲ ဆက် Save လုပ်မလား?`, { title: "Document Completeness Check", subtitle: "Document အချက်အလက် မပြည့်သေးပါ။", danger: false, okText: "OK · Save ဆက်လုပ်မည်" });
+        if (!proceed) return false;
+      }
+
+      const suggestedStatus = getSmartStatusSuggestion(data);
+      if (suggestedStatus && suggestedStatus !== data.customerStatus) {
+        showToast(`💡 Status Suggestion: ${suggestedStatus} သို့ ပြောင်းရန် စဉ်းစားပါ`, "info");
+      }
+      return true;
     }
 
     form.addEventListener("submit", async (e) => {
@@ -6492,6 +6626,8 @@
       }
       // -------------------------------------------------------------
 
+      if (!(await runSmartEntryChecks(data))) return;
+
       const providerType = data.serviceProviderSettlementType;
       const providerAmount = Number(data.serviceProviderSettlementAmount || 0);
       const providerName = data.serviceProviderName;
@@ -6571,7 +6707,7 @@
              const failed = [];
              if (!driveResult.ok) { failed.push(`Google Drive: ${driveResult.error.message}`); console.error("Google Drive upload error:", driveResult.error); }
              if (!telegramResult.ok) { failed.push(`Telegram: ${telegramResult.error.message}`); console.error("Telegram document upload error:", telegramResult.error); }
-             if (failed.length) alert(`ဖိုင် (အမှတ် ${index + 1}) Upload ရလဒ်\n${failed.join("\n")}`);
+             if (failed.length) showAppNotice(`ဖိုင် (အမှတ် ${index + 1}) Upload ရလဒ်\n${failed.join("\n")}`, { title: "Upload ရလဒ်" });
            };
 
            // ဖုန်း/Network မပင်ပန်းစေရန် တစ်ကြိမ်လျှင် ၃ ဖိုင်အထိသာ တစ်ပြိုင်နက်လုပ်သည်။
@@ -6610,10 +6746,12 @@
           const beforeEdit = editedAppt ? { ...editedAppt } : {};
           await setDoc(doc(db, "appointments", editingDocId), data, { merge: true });
           await syncSettlementRecords(editingDocId, { ...beforeEdit, ...data });
-          await writeAuditLog("update", editingDocId, beforeEdit, { ...beforeEdit, ...data }, ["caseStatus","customerStatus","sourceName","sourceStatus","agentCommission","handlerName","handlerSettlementType","handlerSettlementAmount","handlerSettlementStatus","settlementStatus"]);
+          await writeAuditLog("update", editingDocId, beforeEdit, { ...beforeEdit, ...data }, Object.keys(data));
           notifyAppointmentChange(editingDocId, "update");
           lastSavedDocId = editingDocId; 
           lastSavedData = { ...data, id: editingDocId };
+          // A saved record must never be shadowed by an older Entry Preview.
+          if (entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === String(data.invoiceId || editingDocId).toUpperCase()) entryPreviewData = null;
           
           messageDiv.textContent = "✅ Updated! Invoice ID: " + (data.invoiceId || invoiceId); 
           messageDiv.className = "message success";
@@ -6658,10 +6796,11 @@
           if (existingEntrySnap.exists()) await setDoc(doc(db, "appointments", invoiceId), data, { merge: true });
           else await setDoc(doc(db, "appointments", invoiceId), data);
           await syncSettlementRecords(invoiceId, data);
-          await writeAuditLog("create", invoiceId, {}, data, ["caseStatus","customerStatus","sourceName","sourceStatus","agentCommission","handlerName","handlerSettlementType","handlerSettlementAmount","handlerSettlementStatus","settlementStatus"]);
+          await writeAuditLog("create", invoiceId, {}, data, Object.keys(data));
           notifyAppointmentChange(invoiceId, "create");
           lastSavedDocId = invoiceId; 
           lastSavedData = { ...data, id: invoiceId };
+          if (entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === String(invoiceId).toUpperCase()) entryPreviewData = null;
           
           messageDiv.textContent = "✅ Saved! Invoice ID: " + invoiceId; 
           messageDiv.className = "message success";
@@ -7291,7 +7430,7 @@
       }));
       table.querySelectorAll(".settlement-row-delete").forEach(btn => btn.addEventListener("click", async () => {
         if (currentRole !== "admin") return showToast("Admin role သာ Settlement ကို ဖျက်နိုင်ပါသည်", "error");
-        if (!confirm("ဒီ Settlement စာရင်းတစ်ကြောင်းကို ဖျက်ရန် သေချာပါသလား?")) return;
+        if (!await showAppConfirm("ဒီ Settlement စာရင်းတစ်ကြောင်းကို ဖျက်ရန် သေချာပါသလား?", { title: "Settlement ဖျက်ရန်", subtitle: "ဖျက်ပြီးလျှင် မူလ Settlement အချက်အလက်များကို ပြန်ထားပါမည်။" })) return;
         const isAgent = btn.dataset.direction === "agent_payable";
         const patch = isAgent
           ? { sourceName: "Direct / ကိုယ်တိုင်ရ", sourceStatus: "pending", agentCommission: 0, agentName: null, agentPayable: 0, agentSettlementStatus: "pending" }
@@ -8017,9 +8156,9 @@
                 btn.addEventListener("click", async (e) => {
                     const canEditDelete = currentRole === "admin" || currentRole === "manager";
                     if (!canEditDelete) {
-                        alert("သင့်တွင် ဖိုင်ဖျက်ခွင့် မရှိပါ။ Admin သို့မဟုတ် Manager ကို ဆက်သွယ်ပါ။"); return;
+                        showAppNotice("သင့်တွင် ဖိုင်ဖျက်ခွင့် မရှိပါ။ Admin သို့မဟုတ် Manager ကို ဆက်သွယ်ပါ။", { title: "Permission မရှိပါ" }); return;
                     }
-                    if(!confirm("ဒီဖိုင်ကို System ထဲကနေ ဖျက်ပစ်ရန် သေချာပါသလား?")) return;
+                    if(!await showAppConfirm("ဒီဖိုင်ကို System ထဲကနေ ဖျက်ပစ်ရန် သေချာပါသလား?", { title: "Document ဖျက်ရန်", subtitle: "ဖျက်ပြီးလျှင် ဒီ Appointment ထဲမှ ဖိုင်လင့်ခ်ကို ဖယ်ရှားပါမည်။" })) return;
                     
                     const idxToRemove = parseInt(e.target.dataset.idx);
                     e.target.textContent = "⏳ Deleting...";
@@ -8039,7 +8178,7 @@
                         $("dashboardMessage").className = "message success";
                         renderAppointmentsTable(); 
                     } catch(err) {
-                        alert("ဖျက်ရာတွင် အမှားအယွင်းဖြစ်နေပါသည်: " + err.message);
+                        showAppNotice("ဖျက်ရာတွင် အမှားအယွင်းဖြစ်နေပါသည်: " + err.message, { title: "ဖိုင်ဖျက်ခြင်း မအောင်မြင်ပါ" });
                         e.target.textContent = "🗑️ Delete"; e.target.disabled = false;
                     }
                 });
@@ -8093,7 +8232,7 @@
               setTimeout(() => showInvoiceToast(currentAppointment, `Payment Status ${Object.keys(autoPaymentPatch).length ? "ကို PAID Auto ပြောင်းပြီး" : "မူလအခြေအနေသို့ ပြန်ထားပြီး"}`, "info"), 120);
             }
           } catch(err) {
-            alert("Status Update Error: " + err.message + "\n\n(Firebase Rule တွင် Update လုပ်ခွင့်ပေးထားရန် လိုအပ်ပါသည်)");
+            showAppNotice("Status Update Error: " + err.message + "\n\n(Firebase Rule တွင် Update လုပ်ခွင့်ပေးထားရန် လိုအပ်ပါသည်)", { title: "Status Update မအောင်မြင်ပါ" });
             e.target.value = oldVal;
           }
           e.target.disabled = false;
@@ -8111,7 +8250,7 @@
               if (idx > -1) cachedAppointments[idx].assignedTo = newVal;
               showInvoiceToast(cachedAppointments[idx] || docId, newVal ? `👤 ${newVal} ထံ Assign လုပ်ပြီးပါပြီ` : "👤 Unassigned", "success");
             } catch (err) {
-              alert("Assign Update Error: " + err.message);
+              showAppNotice("Assign Update Error: " + err.message, { title: "Assign Update မအောင်မြင်ပါ" });
             }
             e.target.disabled = false;
           });
@@ -8157,17 +8296,16 @@
         
         const dupBtn = tr.querySelector("[data-dupid]");
         if (dupBtn) {
-            // Keep the Dashboard tab untouched. Open Duplicate in a separate
-            // tab so the original table position, filters, and scroll remain.
-            dupBtn.addEventListener("click", () => {
-              openAppointmentNewTab(a.id, "duplicate");
-            });
+            // Keep the current Dashboard tab exactly as-is. The duplicate form
+            // is opened in a separate tab, so Back returns to the original
+            // search/filter/scroll context instead of an altered Entry form.
+            dupBtn.addEventListener("click", () => openAppointmentNewTab(a.id, "duplicate"));
         }
 
         const delBtn = tr.querySelector("[data-delid]");
         if (delBtn) delBtn.addEventListener("click", async () => {
           if (!canDelete) return;
-          if (!confirm(`Delete this order?\n\nInvoice ID: ${displayId}`)) return;
+          if (!await showAppConfirm(`ဒီ Order ကို ဖျက်ရန် သေချာပါသလား?\n\nInvoice ID: ${displayId}`, { title: "Appointment ဖျက်ရန်", subtitle: "ဒီလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရနိုင်ပါ။" })) return;
           $("dashboardMessage").textContent = "Deleting..."; $("dashboardMessage").className = "message";
           try {
             await deleteDoc(doc(db, "appointments", id));
@@ -8200,6 +8338,91 @@
       return JSON.stringify(normalized);
     }
 
+    function showDuplicateFreshnessModal(latest = {}, source = {}) {
+      const modal = $("duplicateFreshnessModal");
+      const info = $("duplicateFreshnessInfo");
+      const confirmBtn = $("duplicateFreshnessConfirm");
+      const cancelBtn = $("duplicateFreshnessCancel");
+      if (!modal || !confirmBtn || !cancelBtn) return Promise.resolve(false);
+      const invoice = latest.invoiceId || source.invoiceId || latest.id || source.id || "-";
+      if (info) info.innerHTML = `<strong>Invoice:</strong> ${String(invoice).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]))}<br><span>OK နှိပ်လျှင် နောက်ဆုံး Data ဖြင့် Form ကို ပြန်ဖြည့်ပါမယ်။ Cancel နှိပ်လျှင် လက်ရှိ Form Data ကို မပြောင်းပါ။</span>`;
+      modal.classList.remove("hidden");
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = value => {
+          if (settled) return;
+          settled = true;
+          modal.classList.add("hidden");
+          confirmBtn.removeEventListener("click", onConfirm);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(value);
+        };
+        const onConfirm = () => finish(true);
+        const onCancel = () => finish(false);
+        confirmBtn.addEventListener("click", onConfirm, { once: true });
+        cancelBtn.addEventListener("click", onCancel, { once: true });
+        confirmBtn.focus();
+      });
+    }
+
+    function showAppConfirm(message, options = {}) {
+      const modal = $("appConfirmModal");
+      const title = $("appConfirmTitle");
+      const subtitle = $("appConfirmSubtitle");
+      const messageEl = $("appConfirmMessage");
+      const okBtn = $("appConfirmOk");
+      const cancelBtn = $("appConfirmCancel");
+      if (!modal || !okBtn || !cancelBtn) return Promise.resolve(false);
+      cancelBtn.style.display = "inline-flex";
+      title.textContent = options.title || "အတည်ပြုရန်";
+      subtitle.textContent = options.subtitle || "လုပ်ဆောင်ချက်ကို ဆက်လုပ်မလား?";
+      messageEl.textContent = String(message || "");
+      okBtn.textContent = options.okText || "OK · ဆက်လုပ်မည်";
+      cancelBtn.textContent = options.cancelText || "Cancel";
+      okBtn.className = options.danger === false ? "btn btn-primary" : "btn btn-danger";
+      modal.classList.remove("hidden");
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = value => {
+          if (settled) return;
+          settled = true;
+          modal.classList.add("hidden");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(value);
+        };
+        const onOk = () => finish(true);
+        const onCancel = () => finish(false);
+        okBtn.addEventListener("click", onOk, { once: true });
+        cancelBtn.addEventListener("click", onCancel, { once: true });
+        cancelBtn.focus();
+      });
+    }
+
+    function showAppNotice(message, options = {}) {
+      const modal = $("appConfirmModal");
+      const title = $("appConfirmTitle");
+      const subtitle = $("appConfirmSubtitle");
+      const messageEl = $("appConfirmMessage");
+      const okBtn = $("appConfirmOk");
+      const cancelBtn = $("appConfirmCancel");
+      if (!modal || !okBtn || !cancelBtn) return;
+      title.textContent = options.title || "အသိပေးချက်";
+      subtitle.textContent = options.subtitle || "ဆက်လက်လုပ်ဆောင်နိုင်ပါသည်။";
+      messageEl.textContent = String(message || "");
+      okBtn.textContent = options.okText || "OK";
+      okBtn.className = "btn btn-primary";
+      cancelBtn.style.display = "none";
+      modal.classList.remove("hidden");
+      const close = () => {
+        modal.classList.add("hidden");
+        cancelBtn.style.display = "inline-flex";
+        okBtn.removeEventListener("click", close);
+      };
+      okBtn.addEventListener("click", close, { once: true });
+      okBtn.focus();
+    }
+
     async function verifyDuplicateSourceFreshness(source = {}) {
       const sourceId = String(source.id || "").trim();
       if (!sourceId || !currentUser) return;
@@ -8212,11 +8435,7 @@
         const latest = { id: latestSnap.id, ...latestSnap.data() };
         if (getDuplicateSourceFingerprint(source) === getDuplicateSourceFingerprint(latest)) return;
 
-        const useLatest = confirm(
-          "မူရင်း Appointment ကို တခြားသူက Update လုပ်ထားပါတယ်။\n\n" +
-          "နောက်ဆုံး Firestore Data ကို Entry ထဲ ပြန်ယူမလား?\n\n" +
-          "OK = Latest Data ပြန်ယူမည်\nCancel = လက်ရှိကူးထားသော Data ကို ဆက်သုံးမည်"
-        );
+        const useLatest = await showDuplicateFreshnessModal(latest, source);
         if (useLatest) {
           duplicateAppointment(latest);
           showToast("✅ Firestore ရဲ့ နောက်ဆုံး Data ကို Duplicate Entry ထဲ ပြန်ယူပြီးပါပြီ", "success");
@@ -8659,7 +8878,7 @@
       if (!nextStatus) return showToast("ပြောင်းမည့် Status ကို ရွေးပါ", "error");
       if (!selected.length) return showToast("အရင်ဆုံး Settlement စာရင်းရွေးပါ", "error");
       if (!(currentRole === "admin" || currentRole === "manager" || currentRole === "finance")) return showToast("Settlement status ပြောင်းခွင့် မရှိပါ", "error");
-      const confirmed = confirm(`${selected.length} ကြောင်းကို ${nextStatus === "settled" ? "ရှင်းပြီး" : "မရှင်းရသေး"} သို့ ပြောင်းမည်။ ဆက်လုပ်မလား?`);
+      const confirmed = await showAppConfirm(`${selected.length} ကြောင်းကို ${nextStatus === "settled" ? "ရှင်းပြီး" : "မရှင်းရသေး"} သို့ ပြောင်းမည်။ ဆက်လုပ်မလား?`, { title: "Settlement Status ပြောင်းရန်", subtitle: "ရွေးထားသော Settlement စာရင်းများကို တစ်ပြိုင်နက် ပြောင်းပါမည်။", danger: false, okText: "OK · ပြောင်းမည်" });
       if (!confirmed) return;
       const patches = selected.map(check => check.dataset.direction === "agent_payable"
         ? { sourceStatus: nextStatus, agentSettlementStatus: nextStatus }
@@ -8743,7 +8962,7 @@
     }
     $("exportCsv").addEventListener("click", () => {
       const canEditDelete = currentRole === "admin" || currentRole === "manager";
-      if (!canEditDelete || !lastFilteredAppointments.length) return alert("Export လုပ်မယ့် data မရှိပါ။");
+      if (!canEditDelete || !lastFilteredAppointments.length) return showAppNotice("Export လုပ်မယ့် data မရှိပါ။", { title: "Export လုပ်၍မရပါ" });
       const includeSettlement = !!$("exportIncludeSettlement")?.checked;
       const rows = [["Invoice ID","Service Date","Appointment Date","Appointment Time","Expiry Date","Alert Days","Status","Name", "Doc Number", "Social Name", "Phone","Channel","Location","Service Type","Payment Type","Total","Deposit","Balance","Service Cost","Service Profit","Remark"]];
       if (includeSettlement) rows[0].splice(20, 0, "Source / Agent", "Agent Commission", "Agent Status", "Service Handler", "Handler Direction", "Handler Amount", "Handler Status");
@@ -8938,7 +9157,7 @@
       toggleIds.forEach(id => { const el = $(id); if (el) el.style.display = "none"; });
       const kind = String(selectedValue || "").split(":")[0];
       let activeId = "";
-      if (kind === "promptpay") activeId = "invoiceNoteTogglePromptPay";
+      if (/^promptpay\d*$/i.test(kind)) activeId = "invoiceNoteTogglePromptPay";
       else if (kind === "mmqr") activeId = "invoiceNoteToggleMmQr";
       else if (kind === "bank") activeId = currency === "MMK" ? "invoiceNoteToggleMyanmarBank" : "invoiceNoteToggleThaiBank";
       if (activeId && $(activeId)) $(activeId).style.display = "inline-flex";
@@ -8952,8 +9171,8 @@
       const kind = String(selectedValue || "").split(":")[0];
       let note = "";
       let enabled = false;
-      if (kind === "promptpay") {
-        note = paymentSettings.promptPayNote || "";
+      if (/^promptpay\d*$/i.test(kind)) {
+        note = /^promptpay2$/i.test(kind) ? (paymentSettings.promptPayNote2 || "") : (paymentSettings.promptPayNote || "");
         enabled = $("showPromptPayNoteOnInvoice")?.checked !== false;
       } else if (kind === "mmqr") {
         note = paymentSettings.mmQrNote || "";
@@ -8972,14 +9191,16 @@
       const isMmk = currency === "MMK";
       const options = [];
       if (!isMmk) {
-        String(paymentSettings.promptPayId || "").split("\n").map(line => line.trim()).filter(Boolean).forEach(line => {
+        const addPromptPayGroup = (rawSettings, group) => String(rawSettings || "").split("\n").map(line => line.trim()).filter(Boolean).forEach(line => {
           const parts = line.split("=").map(part => part.trim());
           if (parts.length >= 2) {
             const idAndName = parts[1].split("|").map(part => part.trim());
             const name = (parts.slice(2).join("=").split("|")[0].trim()) || idAndName[1] || parts[0];
-            options.push({ value: `promptpay:${line}`, label: `QR · ${parts[0]} · ${name}`, kind: "promptpay", raw: line });
+            options.push({ value: `promptpay${group}:${line}`, label: `QR · ${parts[0]} · ${name}`, kind: "promptpay", raw: line });
           }
         });
+        addPromptPayGroup(paymentSettings.promptPayId, 1);
+        addPromptPayGroup(paymentSettings.promptPayId2, 2);
       } else {
         String(paymentSettings.mmQRs || "").split("\n").map(line => line.trim()).filter(Boolean).forEach(line => {
           const firstEq = line.indexOf("=");
@@ -9030,15 +9251,25 @@
 
       try {
         await inlineInvoiceLogo();
-        let data = entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === id
+        const cachedData = (cachedAppointments || []).find(x => (x.invoiceId || x.id || "").toUpperCase() === id);
+        const previewData = entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === id && !cachedData
           ? entryPreviewData
-          : cachedAppointments.find(x => (x.invoiceId || x.id || "").toUpperCase() === id);
+          : null;
+        let data = previewData || cachedData;
         let createdAt = new Date();
 
-        if (!data) {
-          const snap = await getDoc(doc(db, "appointments", id));
-          if (!snap.exists()) { msg.textContent = "အဲ့ဒီ Invoice ID နဲ့ Appointment မတွေ့ပါ"; msg.className = "message error"; return; }
-          data = snap.data();
+        if (!previewData) {
+          // Saved Invoice များကို Firestore မှ နောက်ဆုံး Data ပြန်ဖတ်မည်။
+          // Dashboard cache ရှိလျှင် Firestore document ID ကို သုံးသဖြင့် invoice ID query ထက် မြန်သည်။
+          const firestoreId = cachedData?.id || id;
+          const snap = await getDoc(doc(db, "appointments", firestoreId));
+          if (snap.exists()) {
+            data = { id: snap.id, ...snap.data() };
+          } else if (!data) {
+            const fallbackSnap = await getDocs(query(collection(db, "appointments"), where("invoiceId", "==", id), limit(1)));
+            if (!fallbackSnap.empty) data = { id: fallbackSnap.docs[0].id, ...fallbackSnap.docs[0].data() };
+          }
+          if (!data) { msg.textContent = "အဲ့ဒီ Invoice ID နဲ့ Appointment မတွေ့ပါ"; msg.className = "message error"; return; }
           if (data.createdAt?.toDate) createdAt = data.createdAt.toDate();
         } else {
           if (data.createdAt?.toDate) createdAt = data.createdAt.toDate();
@@ -9217,11 +9448,14 @@
             let promptPayNumber = "";
             let mmQrAccountName = "";
 
-            if (cur === "THB" && paymentSettings.promptPayId) {
+            if (cur === "THB" && (paymentSettings.promptPayId || paymentSettings.promptPayId2)) {
                 const paymentName = pType.trim().toLowerCase();
-                const lines = paymentSettings.promptPayId.split("\n").map(x => x.trim()).filter(Boolean);
+                const promptPayGroup = /^promptpay2$/i.test(paymentAccountKind) ? 2 : 1;
+                const promptPayRaw = promptPayGroup === 2 ? (paymentSettings.promptPayId2 || "") : (paymentSettings.promptPayId || "");
+                const lines = promptPayRaw.split("\n").map(x => x.trim()).filter(Boolean);
                 let promptPayAccountName = "PromptPay";
-                const selectedPromptPayLine = paymentAccountKind === "promptpay" ? selectedPaymentAccount.slice("promptpay:".length) : "";
+                const selectedPromptPayPrefix = paymentAccountKind === "promptpay" ? "promptpay:" : `promptpay${promptPayGroup}:`;
+                const selectedPromptPayLine = /^promptpay\d*$/i.test(paymentAccountKind) ? selectedPaymentAccount.slice(selectedPromptPayPrefix.length) : "";
                 const selectedPromptPayKey = selectedPromptPayLine ? selectedPromptPayLine.split("=")[0].trim().toLowerCase() : "";
                 if (paymentSettings.promptPayId.includes("=")) {
                     for (const line of lines) {
@@ -9375,11 +9609,14 @@
       const previewId = ($("invoiceId")?.value.trim() || `PREVIEW-${compactDate()}-${rand4()}`).toUpperCase();
       if ($("invoiceId")) $("invoiceId").value = previewId;
       const total = Number($("price")?.value || 0), deposit = Number($("depositAmount")?.value || 0);
+      const selectedPaymentOption = $("paymentType")?.selectedOptions?.[0];
+      const previewPaymentType = selectedPaymentOption?.dataset?.paymentType || $("paymentType")?.value || "-";
+      const previewPaymentAccount = getSelectedPaymentAccount(selectedPaymentOption, previewPaymentType);
       entryPreviewData = {
         id: previewId, invoiceId: previewId,
         date: $("date")?.value || todayISO(), appointmentDate: $("appointmentDate")?.value || "", appointmentTime: getAppointmentTimeValue(),
         name: $("name")?.value.trim() || "-", phone: $("phone")?.value.trim() || "-", location: $("location")?.value || "-",
-        serviceType: $("serviceType")?.value || "-", servicePackage: $("servicePackage")?.value || null, paymentType: $("paymentType")?.value || "-",
+        serviceType: $("serviceType")?.value || "-", servicePackage: $("servicePackage")?.value || null, paymentType: previewPaymentType, paymentAccount: previewPaymentAccount, bankAccount: previewPaymentAccount,
         customerStatus: $("customerStatus")?.value || "Pending", remark: $("remark")?.value.trim() || null,
         price: total, discountAmount: Number($("discountAmount")?.value || 0), depositAmount: deposit, balanceAmount: Math.max(total - Number($("discountAmount")?.value || 0) - deposit, 0), currency: $("currency")?.value || "THB",
         exchangeRate: Number($("exchangeRate")?.value || 0), paymentStatus: $("paymentStatus")?.value || (deposit >= total && total > 0 ? "paid" : deposit > 0 ? "partial" : "unpaid")
@@ -9515,8 +9752,8 @@
           tbody.appendChild(tr);
 
           tr.querySelector(`[data-deluser="${email}"]`).addEventListener("click", async () => {
-            if(!confirm(`${email} ၏ ဝင်ရောက်ခွင့်ကို ပိတ်ရန် သေချာပါသလား?`)) return;
-            try { await deleteDoc(doc(db, "users", email)); alert("ဝင်ရောက်ခွင့် ပိတ်လိုက်ပါပြီ။"); loadUsersList(); } catch(e) { alert("Error: " + e.message); }
+            if(!await showAppConfirm(`${email} ၏ ဝင်ရောက်ခွင့်ကို ပိတ်ရန် သေချာပါသလား?`, { title: "Access ပိတ်ရန်", subtitle: "ဒီ User ၏ ဝင်ရောက်ခွင့်ကို ဖယ်ရှားပါမည်။" })) return;
+            try { await deleteDoc(doc(db, "users", email)); showAppNotice("ဝင်ရောက်ခွင့် ပိတ်လိုက်ပါပြီ။", { title: "Access ပိတ်ပြီးပါပြီ" }); loadUsersList(); } catch(e) { showAppNotice("Error: " + e.message, { title: "လုပ်ဆောင်ချက် မအောင်မြင်ပါ" }); }
           });
         });
       } catch(e) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:red;">Error loading users</td></tr>`; }
