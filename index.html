@@ -74,6 +74,8 @@
     }
     .tabs{display:flex;gap:6px;background:rgba(255,255,255,.96);padding:3px;border-radius:999px;overflow-x:auto;max-width:100%;box-shadow:0 3px 10px rgba(15,23,42,.08)}
     .tabs.is-fixed{position:fixed;top:0;left:var(--tabs-fixed-left,0px);transform:none;width:var(--tabs-fixed-width,auto);max-width:none;border-radius:0 0 12px 12px;z-index:1000;box-shadow:0 5px 16px rgba(15,23,42,.22)}
+    /* Blacklist alert must never block the main navigation tabs. */
+    #blacklist-floating-alert{position:fixed;right:18px;bottom:18px;z-index:900;max-width:min(420px,calc(100vw - 36px));box-sizing:border-box;pointer-events:none;}
     #tab-entry small:not(.entry-date-format){display:none !important}
     .invoice-id-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
     .invoice-id-label-row > label{display:flex;align-items:center;gap:3px;margin:0;white-space:nowrap}
@@ -568,10 +570,10 @@
     .toast-msg.progress { background: #0f172a; border: 1px solid rgba(255,255,255,.2); }
     .toast-msg.progress::before { content: "⏳"; margin-right: 8px; }
     @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    #blacklist-floating-alert{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10001;display:none;width:min(560px,calc(100vw - 28px));padding:13px 18px;border:2px solid #ef4444;border-radius:12px;background:#7f1d1d;color:#fff;box-shadow:0 12px 30px rgba(127,29,29,.38);font-size:13px;font-weight:900;line-height:1.45;text-align:center;animation:blacklistAlertIn .22s ease-out}
-    #blacklist-floating-alert .blacklist-alert-detail{margin-top:4px;font-size:11px;font-weight:700;color:#fee2e2}
-    #blacklist-floating-alert .blacklist-alert-help{margin-top:4px;font-size:10px;font-weight:600;color:#fecaca}
-    @keyframes blacklistAlertIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+    #blacklist-floating-alert{position:fixed;left:18px;right:auto;bottom:18px;top:auto;transform:none;z-index:900;display:none;width:min(560px,calc(100vw - 36px));max-width:calc(100vw - 36px);height:auto;min-height:0;max-height:min(180px,calc(100vh - 36px));overflow-x:auto;overflow-y:auto;box-sizing:border-box;padding:13px 18px;border:2px solid #ef4444;border-radius:12px;background:#7f1d1d;color:#fff;box-shadow:0 12px 30px rgba(127,29,29,.38);font-size:13px;font-weight:900;line-height:1.45;text-align:center;white-space:nowrap;pointer-events:none;animation:blacklistAlertIn .22s ease-out}
+    #blacklist-floating-alert .blacklist-alert-detail{margin-top:4px;font-size:11px;font-weight:700;color:#fee2e2;white-space:nowrap}
+    #blacklist-floating-alert .blacklist-alert-help{margin-top:4px;font-size:10px;font-weight:600;color:#fecaca;white-space:nowrap}
+    @keyframes blacklistAlertIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
     /* --- 🚀 ဤနေရာတွင် ဖျက်လိုက်သော Dark Mode CSS များကို ပြန်ထည့်ပါ --- */
     body.dark-mode {
       --card-bg: #1e293b;
@@ -652,6 +654,9 @@
     #appointmentForm textarea {
       min-height: 72px;
     }
+    #appointmentForm > .entry-section-divider{grid-column:1 / -1 !important;width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 0;padding:10px 14px;border-left:4px solid var(--primary);border-radius:8px;background:linear-gradient(90deg,#eef2ff,#f8fafc);color:#3730a3;font-size:13px;font-weight:900;letter-spacing:.01em;line-height:1.3;box-sizing:border-box}
+    #appointmentForm > .entry-section-divider small{margin-left:auto;font-size:10px;font-weight:600;color:#64748b;text-align:right;white-space:nowrap}
+    body.dark-mode .entry-section-divider{background:linear-gradient(90deg,#1e3a8a,#1e293b);color:#e0e7ff}
 
     #appointmentForm .inline-row {
       min-width: 0;
@@ -1277,17 +1282,18 @@
     /* --- Entry Input Design Polish --- */
     #appointmentForm {
       gap: 16px 16px;
+      /* Requested responsive layout: 4 columns on desktop and tablet. */
       grid-template-columns: repeat(4, minmax(0, 1fr));
       justify-content: center;
     }
     @media (max-width: 1200px) {
-      #appointmentForm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #appointmentForm { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 1000px) {
       #appointmentForm { grid-template-columns: repeat(2, minmax(0, 360px)); }
     }
     @media (max-width: 600px) {
-      #appointmentForm { grid-template-columns: 1fr; }
+      #appointmentForm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     #appointmentForm input[type="date"] { max-width: 320px; }
     .entry-date-format { display:block; margin-top:4px; color:#64748b; font-size:11px; font-weight:700; }
@@ -1300,9 +1306,15 @@
     .entry-date-today:hover, .entry-date-calendar:hover { border-color:#2563eb; background:#eff6ff; }
     .entry-schedule-row { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 14px; align-items:start; width:100%; }
     .entry-schedule-row .field { min-width:0; }
-    @media (max-width: 1200px) { .entry-schedule-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 1000px) { .entry-schedule-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 600px) { .entry-schedule-row { grid-template-columns: 1fr; } }
+    .entry-service-schedule-grid{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start;width:100%;min-width:0}
+    /* Service Type, Package, Location and schedule fields share one clean form grid. */
+    #appointmentForm .entry-schedule-row{display:contents}
+    #appointmentForm .entry-schedule-row .field{min-width:0;grid-column:auto}
+    #appointmentForm .entry-service-schedule-grid .entry-service-field > label,
+    #appointmentForm .entry-service-schedule-grid .entry-schedule-field > label{height:46px;min-height:46px;display:flex;align-items:flex-end;box-sizing:border-box;line-height:1.25}
+    #appointmentForm .entry-service-schedule-grid .entry-appointment-date-field{grid-column:1}
+    @media (max-width: 1200px) { .entry-service-schedule-grid{grid-template-columns:repeat(4,minmax(0,1fr));} }
+    @media (max-width: 600px) { .entry-service-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;} }
     #appointmentForm > .field,
     #appointmentForm .field {
       min-width: 0;
@@ -1859,7 +1871,7 @@
           <button class="tab-btn" data-tab="scanner"><span class="icon">🛂</span> Scanner</button>
           <button class="tab-btn system-manage-only" data-tab="settings" id="settingsTabBtn"><span class="icon">⚙️</span> Settings</button>
           <button class="tab-btn" data-tab="settlement" id="settlementTabBtn"><span class="icon">💼</span> Settlement</button>
-          <button class="tab-btn system-manage-only" data-tab="logs" id="logsTabBtn"><span class="icon">🕵️</span> Tracker Logs</button>
+          <button class="tab-btn" data-tab="customer-search" id="logsTabBtn"><span class="icon">🔎</span> Customer Search</button>
         </div>
 
         <div class="auth-box">
@@ -1996,6 +2008,7 @@
           </div>
 
           <form id="appointmentForm">
+            <div class="entry-section-divider full-width">🧾 Appointment အခြေခံအချက်အလက် <small>Invoice နှင့် စာရင်းသွင်းရက်</small></div>
             <div class="field invoice-id-field">
               <div class="invoice-id-label-row">
                 <label for="invoiceId">Invoice ID <span class="invoice-id-required">***</span></label>
@@ -2021,6 +2034,7 @@
               </div>
             </div>
 
+            <div class="entry-section-divider full-width">👤 Customer အချက်အလက် <small>ဖောက်သည်ကိုက်ညီမှုနှင့် ဆက်သွယ်ရန်အချက်အလက်</small></div>
             <div class="field" style="position:relative;">
               <label for="phone">ဖုန်းနံပါတ် <span style="color:#ea580c;">(အရင်ရိုက်ပါ)</span></label>
               <input type="tel" id="phone" placeholder="0XXXXXXXXX" required autocomplete="off" />
@@ -2067,12 +2081,14 @@
               </select>
             </div>
 
-            <div class="field">
+            <div class="entry-section-divider full-width">🛂 ဝန်ဆောင်မှုနှင့် အချိန်ဇယား <small>Service, Package, Location နှင့် Appointment Date</small></div>
+            <div class="entry-service-schedule-grid full-width">
+            <div class="field entry-service-field">
               <label for="serviceType">ဝန်ဆောင်မှုအမျိုးအစား</label>
               <select id="serviceType" required></select>
             </div>
 
-            <div class="field">
+            <div class="field entry-service-field">
               <label for="servicePackage">Package / Region</label>
               <select id="servicePackage">
                 <option value="">-- None --</option>
@@ -2080,12 +2096,12 @@
             </div>
 
             <div class="entry-schedule-row full-width">
-            <div class="field">
+            <div class="field entry-schedule-field">
               <label for="location">ဝန်ဆောင်မှုယူမည့်နေရာ</label>
               <select id="location" required></select>
             </div>
 
-            <div class="field">
+            <div class="field entry-schedule-field entry-appointment-date-field">
               <label for="appointmentDate">ဝန်ဆောင်မှုရယူမည့်ရက်</label>
               <div class="entry-date-control">
                 <input type="date" id="appointmentDate" class="entry-date-native" aria-hidden="true" tabindex="-1" />
@@ -2095,7 +2111,7 @@
               </div>
             </div>
 
-            <div class="field">
+            <div class="field entry-schedule-field">
               <label for="appointmentTime">ဝန်ဆောင်မှုယူရန်လာရမည့်အချိန်</label>
               <div style="display:flex; gap:6px; align-items:center;">
                 <input type="text" id="appointmentTime" placeholder="0300" inputmode="numeric" maxlength="5" autocomplete="off" style="flex:1;" />
@@ -2109,7 +2125,7 @@
               <small>ဂဏန်း ၄ လုံးရိုက်ပါ — 0300 + PM = 03:00 PM၊ 1400 = 02:00 PM၊ 2300 = 11:00 PM</small>
             </div>
 
-            <div class="field">
+            <div class="field entry-schedule-field">
               <label for="expiryDate">Expiry Date (သက်တမ်းကုန်မည့်ရက်)</label>
               <div class="entry-date-control">
                 <input type="date" id="expiryDate" class="entry-date-native" aria-hidden="true" tabindex="-1" />
@@ -2119,13 +2135,15 @@
               </div>
             </div>
             
-            <div class="field">
+            <div class="field entry-schedule-field">
               <label for="alertDays">Alert Before (Days)</label>
               <input type="number" id="alertDays" value="" min="1" placeholder="Optional" />
             </div>
-            
+
+            </div>
             </div>
 
+            <div class="entry-section-divider full-width">💰 Payment နှင့် Settlement <small>ဈေးနှုန်း၊ ငွေပေးချေမှုနှင့် Agent/Handler</small></div>
             <div class="field full-width" style="background: #f8fafc; padding: 22px 16px 16px; border-radius: 12px; border: 1px dashed #cbd5e1; margin-top: 12px;">
               <h4 style="margin:0 0 12px 0;font-size:14px;color:var(--primary);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">💰 ဈေးနှုန်းနှင့် ငွေပေးချေမှု <button type="button" id="entryPaymentStatusBtn" class="btn btn-outline" style="min-width:230px;padding:7px 10px;text-align:left;font-size:11px;color:#334155;background:#fff;">💳 Payment Status / Amount ပြင်ရန်</button></h4>
               
@@ -2203,6 +2221,7 @@
               </div>
             </div>
 
+            <div class="entry-section-divider full-width">📝 Notes နှင့် Documents <small>မှတ်ချက်၊ Handover နှင့် Passport File</small></div>
             <div class="entry-notes-preview-grid full-width">
               <div class="entry-notes-stack">
                 <div class="field">
@@ -2276,6 +2295,23 @@
             </div>
             <div id="message" class="message"></div>
           </form>
+        </div>
+      </section>
+
+      <section id="tab-customer-search" class="tab-panel">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div><div class="panel-title"><span>🔎 Customer Search</span> <span class="badge">Phone / Passport / Name / Invoice</span></div><div class="panel-desc">Phone၊ Passport / Work Permit No.၊ Customer Name၊ Social Name သို့မဟုတ် Invoice ID တစ်ခုခုဖြင့် Customer မှတ်တမ်းများကို တစ်နေရာတည်းမှ ရှာနိုင်ပါသည်။</div></div>
+          </div>
+          <div class="toolbar" style="margin-bottom:12px;">
+            <div class="toolbar-group" style="flex:1 1 360px;"><span>🔎 ရှာရန်</span><input type="search" id="customerSearchGlobal" placeholder="Phone / Passport / Customer Name / Social Name / Invoice ID" autocomplete="off" /></div>
+            <button type="button" class="btn btn-primary" id="customerSearchBtn">ရှာမည်</button>
+            <button type="button" class="btn btn-outline" id="customerSearchClearBtn">Clear</button>
+          </div>
+          <div id="customerSearchSummary" class="message" aria-live="polite"></div>
+          <div style="max-height:520px;overflow:auto;border:1px solid #e5e7eb;border-radius:10px;">
+            <table><thead><tr><th>Customer</th><th>Phone / Document</th><th>Service / Location</th><th>Appointment</th><th>Status</th><th>Action</th></tr></thead><tbody id="customerSearchResults"><tr><td colspan="6" style="text-align:center;padding:14px;">ရှာဖွေရန် စာသားထည့်ပါ။</td></tr></tbody></table>
+          </div>
         </div>
       </section>
 
@@ -2648,6 +2684,12 @@
             <button type="button" class="settings-tab" id="settingsTabBlacklist" role="tab" aria-selected="false" data-settings-tab="blacklist">
               <span>🚫</span><span>Black List</span>
             </button>
+            <button type="button" class="settings-tab" id="settingsTabShortcuts" role="tab" aria-selected="false" data-settings-tab="shortcuts">
+              <span>⌨️</span><span>Shortcuts</span>
+            </button>
+            <button type="button" class="settings-tab" id="settingsTabLogs" role="tab" aria-selected="false" data-settings-tab="logs">
+              <span>🕵️</span><span>Tracker Logs</span>
+            </button>
           </div>
 
           <div class="settings-tab-panels">
@@ -2758,6 +2800,29 @@
                 <div style="max-height:360px;overflow:auto;margin-top:8px;border:1px solid #fecaca;border-radius:8px;background:#fff;">
                   <table><thead><tr><th>အမျိုးအစား</th><th>တန်ဖိုး</th><th>အကြောင်းပြချက်</th><th>ထည့်သူ</th><th>Action</th></tr></thead><tbody id="blacklistTableBody"><tr><td colspan="5" style="text-align:center;padding:10px;">Blacklist မရှိသေးပါ</td></tr></tbody></table>
                 </div>
+              </div>
+            </div>
+
+            <div id="settings-panel-shortcuts" class="settings-tab-panel" role="tabpanel" hidden>
+              <div class="settings-section-intro">
+                <strong>⌨️ Keyboard Shortcuts</strong>
+                <span>နေ့စဉ်သုံးခလုတ်များကို ကိုယ်တိုင်သတ်မှတ်နိုင်ပါသည်။ Shortcut မတူရပါ။</span>
+              </div>
+              <div class="settings-block settings-block-wide">
+                <div class="settings-block-heading-row"><div><h4>အမြန်လုပ်ဆောင်ချက်များ</h4><small>ဥပမာ <code>Ctrl+S</code>၊ <code>Ctrl+Enter</code>၊ <code>Alt+1</code>၊ <code>Escape</code></small></div><button type="button" class="btn btn-outline" id="resetShortcutsBtn">မူလအတိုင်းပြန်ထားမည်</button></div>
+                <div class="settings-field-grid shortcut-settings-grid">
+                  <div class="field"><label for="shortcutSave">Save</label><input id="shortcutSave" type="text" data-shortcut-field="save" placeholder="Ctrl+S" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutSaveNew">Save &amp; New</label><input id="shortcutSaveNew" type="text" data-shortcut-field="saveNew" placeholder="Ctrl+Enter" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutSearch">Customer Search / Search Focus</label><input id="shortcutSearch" type="text" data-shortcut-field="search" placeholder="Ctrl+K" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutEntry">Entry Tab</label><input id="shortcutEntry" type="text" data-shortcut-field="entry" placeholder="Alt+1" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutDashboard">Dashboard Tab</label><input id="shortcutDashboard" type="text" data-shortcut-field="dashboard" placeholder="Alt+2" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutInvoice">Invoice Tab</label><input id="shortcutInvoice" type="text" data-shortcut-field="invoice" placeholder="Alt+3" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutModalOk">Modal OK</label><input id="shortcutModalOk" type="text" data-shortcut-field="modalOk" placeholder="Enter" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutModalCancel">Modal Cancel</label><input id="shortcutModalCancel" type="text" data-shortcut-field="modalCancel" placeholder="Escape" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutClose">Close Modal</label><input id="shortcutClose" type="text" data-shortcut-field="close" placeholder="Alt+Escape" autocomplete="off" /></div>
+                </div>
+                <small>Shortcut အကွက်ကိုနှိပ်ပြီး keyboard မှာ သတ်မှတ်ချင်တဲ့ key ကိုနှိပ်ပါ။ Save Settings နှိပ်မှ အားလုံးသိမ်းပါမည်။</small>
+                <div id="shortcutSettingsMessage" class="message"></div>
               </div>
             </div>
 
@@ -3171,7 +3236,8 @@
 
 ကျေးဇူးအထူးတင်ပါတယ် ခင်ဗျ။`;
     let paymentSettings = { promptPayId: "", promptPayId2: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", promptPayNote2: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
-    let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null };
+    const DEFAULT_KEYBOARD_SHORTCUTS = { save: "Ctrl+S", saveNew: "Ctrl+Enter", search: "Ctrl+K", entry: "Alt+1", dashboard: "Alt+2", invoice: "Alt+3", modalOk: "Enter", modalCancel: "Escape", close: "Alt+Escape" };
+    let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null, keyboardShortcuts: { ...DEFAULT_KEYBOARD_SHORTCUTS } };
     let blacklistEntries = [];
     let autoCancelPromise = null;
     let invoiceLogoDataUrl = "";
@@ -3179,6 +3245,7 @@
     let cachedAppointments = [];
     let dashboardStatsAppointments = [];
     let dashboardStatsPromise = null;
+    let appointmentRealtimeUnsubscribe = null;
     let lastFilteredAppointments = [];
     let lastSavedDocId = null;
     let lastSavedData = null;
@@ -3870,6 +3937,10 @@
         $("loginPassword").disabled = true;
         $("logoutBtn").style.display = "inline-flex";
       } else {
+        if (appointmentRealtimeUnsubscribe) {
+          try { appointmentRealtimeUnsubscribe(); } catch (_) {}
+          appointmentRealtimeUnsubscribe = null;
+        }
         currentRole = "guest";
         currentUserName = "System";
         $("authStatus").textContent = "Not signed in";
@@ -3891,7 +3962,8 @@
       
       if (user) {
         await loadSettingsFromFirestore();
-        await loadAppointments(); 
+        await loadAppointments();
+        startAppointmentRealtimeListener();
         if (!$("date").value) $("date").value = todayISO();
         if ($("autoInvoiceId").checked && !editingDocId) await ensureInvoiceIdAuto();
       }
@@ -3949,12 +4021,13 @@
       if (settingsTabBtn) settingsTabBtn.style.display = canManageSystem ? "" : "none";
       if (settingsPanel) settingsPanel.style.display = canManageSystem ? "" : "none";
       if ($("settingsTabUsers")) $("settingsTabUsers").style.display = isAdmin ? "" : "none";
+      if ($("settingsTabLogs")) $("settingsTabLogs").style.display = canViewLogs ? "" : "none";
       if (settlementTabBtn) settlementTabBtn.style.display = canViewSettlement ? "" : "none";
       if (settlementPanel) settlementPanel.style.display = canViewSettlement ? "" : "none";
       const logsTabBtn = $("logsTabBtn");
       const logsPanel = $("tab-logs");
-      if (logsTabBtn) logsTabBtn.style.display = canViewLogs ? "" : "none";
-      if (logsPanel) logsPanel.style.display = canViewLogs ? "" : "none";
+      if (logsTabBtn) logsTabBtn.style.display = "";
+      if (logsPanel && !canViewLogs) { logsPanel.hidden = true; logsPanel.style.display = "none"; }
 
       if (entryTabBtn) entryTabBtn.style.display = canEntry ? "" : "none";
       if ($("exportCsv")) $("exportCsv").style.display = canEditDelete ? "" : "none";
@@ -4108,8 +4181,42 @@
     }
     addRequiredFieldMarkers();
 
+    function focusEntryField(fieldOrId) {
+      const rawField = typeof fieldOrId === "string" ? $(fieldOrId) : fieldOrId;
+      if (!rawField) return;
+      // Date native input is intentionally hidden; focus its visible DD-MM-YYYY field instead.
+      const field = rawField.id === "date" ? $("dateText") : rawField;
+      if (!field) return;
+      field.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      setTimeout(() => {
+        try { field.focus({ preventScroll: true }); } catch (_) { field.focus(); }
+        field.classList.add("entry-required-focus");
+        setTimeout(() => field.classList.remove("entry-required-focus"), 1500);
+      }, 120);
+    }
+
+    function focusFirstInvalidEntryField() {
+      const form = $("appointmentForm");
+      if (!form) return;
+      const invalid = form.querySelector("input[required]:invalid, select[required]:invalid, textarea[required]:invalid");
+      if (invalid) focusEntryField(invalid);
+    }
+    $("appointmentForm")?.addEventListener("invalid", event => {
+      if (event.target?.matches?.("input[required], select[required], textarea[required]")) {
+        event.preventDefault();
+        focusFirstInvalidEntryField();
+      }
+    }, true);
+
     function initSettingsTabs() {
       const buttons = document.querySelectorAll(".settings-tab");
+      const settingsPanels = document.querySelector(".settings-tab-panels");
+      const trackerLogsPanel = $("tab-logs");
+      if (settingsPanels && trackerLogsPanel) {
+        trackerLogsPanel.classList.add("settings-tab-panel");
+        trackerLogsPanel.dataset.settingsPanel = "logs";
+        settingsPanels.appendChild(trackerLogsPanel);
+      }
       const panels = document.querySelectorAll(".settings-tab-panel");
       buttons.forEach(button => {
         button.addEventListener("click", () => {
@@ -4120,14 +4227,42 @@
             item.setAttribute("aria-selected", isActive ? "true" : "false");
           });
           panels.forEach(panel => {
-            const isActive = panel.id === `settings-panel-${target}`;
+            const isActive = panel.id === `settings-panel-${target}` || panel.dataset.settingsPanel === target;
             panel.classList.toggle("active", isActive);
             panel.hidden = !isActive;
+            if (panel === trackerLogsPanel) panel.style.display = isActive ? "block" : "none";
           });
         });
       });
+      if (trackerLogsPanel) { trackerLogsPanel.hidden = true; trackerLogsPanel.style.display = "none"; }
     }
     initSettingsTabs();
+
+    function renderCustomerSearchResults() {
+      const input = $("customerSearchGlobal");
+      const body = $("customerSearchResults");
+      const summary = $("customerSearchSummary");
+      if (!input || !body) return;
+      const query = normalizeSmartMatchValue(input.value);
+      if (!query) {
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:14px;">ရှာဖွေရန် စာသားထည့်ပါ။</td></tr>`;
+        if (summary) { summary.textContent = ""; summary.className = "message"; }
+        return;
+      }
+      const esc = value => String(value ?? "-").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+      const results = (cachedAppointments || []).filter(a => [a.name, a.phone, a.docNumber, a.socialName, a.invoiceId, a.id].some(value => normalizeSmartMatchValue(value).includes(query))).slice(0, 100);
+      if (summary) { summary.textContent = results.length ? `✅ ${results.length} ခု တွေ့ပါသည်။` : "ကိုက်ညီသော Customer မတွေ့ပါ။"; summary.className = results.length ? "message success" : "message"; }
+      if (!results.length) { body.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:14px;">ကိုက်ညီသော Customer မတွေ့ပါ။</td></tr>`; return; }
+      body.innerHTML = results.map((a, index) => `<tr><td><strong>${esc(a.name)}</strong><small style="display:block;color:#64748b;">${esc(a.invoiceId || a.id)}</small></td><td>${esc(a.phone)}<small style="display:block;color:#64748b;">${esc(a.docNumber || a.socialName || "-")}</small></td><td>${esc(a.serviceType)}${a.servicePackage ? `<small style="display:block;color:#64748b;">${esc(a.servicePackage)}</small>` : ""}<small style="display:block;color:#64748b;">${esc(a.location)}</small></td><td>${esc(formatSystemDateDisplay(a.appointmentDate || a.date))}<small style="display:block;color:#64748b;">${esc(a.appointmentTime || "-")}</small></td><td>${esc(getCaseStatus(a))}</td><td><button type="button" class="btn btn-outline customer-search-edit" data-index="${index}" style="padding:4px 8px;font-size:11px;">✏️ Edit</button></td></tr>`).join("");
+      body.querySelectorAll(".customer-search-edit").forEach(button => button.addEventListener("click", () => {
+        const appointment = results[Number(button.dataset.index)];
+        if (appointment) openAppointmentNewTab(appointment.id, "edit");
+      }));
+    }
+    $("customerSearchBtn")?.addEventListener("click", renderCustomerSearchResults);
+    $("customerSearchGlobal")?.addEventListener("input", renderCustomerSearchResults);
+    $("customerSearchGlobal")?.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); renderCustomerSearchResults(); } });
+    $("customerSearchClearBtn")?.addEventListener("click", () => { if ($("customerSearchGlobal")) $("customerSearchGlobal").value = ""; renderCustomerSearchResults(); });
 
     async function getBase64FromUrl(url) {
       if (String(url).startsWith("data:")) return url;
@@ -4416,6 +4551,10 @@
       if ($("handlerSetting")) $("handlerSetting").value = dropdownSettings.handlerList.join("\n");
       if ($("autoCancelNoticedDays")) $("autoCancelNoticedDays").value = automationSettings.noticedAutoCancelDays ?? "";
       if ($("autoCancelPendingExpiryDays")) $("autoCancelPendingExpiryDays").value = automationSettings.pendingExpiryAutoCancelDays ?? "";
+      const savedShortcuts = automationSettings.keyboardShortcuts || {};
+      const loadedShortcuts = { ...DEFAULT_KEYBOARD_SHORTCUTS, ...savedShortcuts };
+      if (!Object.prototype.hasOwnProperty.call(savedShortcuts, "modalOk") && !Object.prototype.hasOwnProperty.call(savedShortcuts, "modalCancel") && String(savedShortcuts.close || "").toLowerCase() === "escape") loadedShortcuts.close = DEFAULT_KEYBOARD_SHORTCUTS.close;
+      document.querySelectorAll("[data-shortcut-field]").forEach(input => { input.value = loadedShortcuts[input.dataset.shortcutField] || ""; });
       renderBlacklistTable();
 
       if ($("packagesSetting")) {
@@ -4591,6 +4730,18 @@
       const parseDays = id => { const raw = String($(id)?.value ?? "").trim(); if (!raw) return null; const n = Number(raw); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null; };
       automationSettings.noticedAutoCancelDays = parseDays("autoCancelNoticedDays");
       automationSettings.pendingExpiryAutoCancelDays = parseDays("autoCancelPendingExpiryDays");
+      const shortcutValues = {};
+      document.querySelectorAll("[data-shortcut-field]").forEach(input => { shortcutValues[input.dataset.shortcutField] = input.value.trim(); });
+      const shortcutList = Object.values(shortcutValues).filter(Boolean).map(value => value.toLowerCase());
+      const duplicateShortcut = shortcutList.find((value, index) => shortcutList.indexOf(value) !== index);
+      if (duplicateShortcut) {
+        const shortcutMessage = $("shortcutSettingsMessage");
+        if (shortcutMessage) { shortcutMessage.textContent = `❌ Shortcut တူနေပါသည်: ${duplicateShortcut}`; shortcutMessage.className = "message error"; }
+        document.querySelector(`[data-shortcut-field]`)?.focus();
+        finishProgressToast("❌ Shortcut တူနေပါသည်", "error");
+        return;
+      }
+      automationSettings.keyboardShortcuts = { ...DEFAULT_KEYBOARD_SHORTCUTS, ...shortcutValues };
 
       try {
         await setDoc(doc(db, "settings", "payment"), paymentSettings, { merge: true });
@@ -4679,7 +4830,17 @@
     }
     
     let lastAutoLocation = "";
+    function resetEntrySettlementForServiceChange() {
+        // Service/Package ပြောင်းလျှင် အရင်ရွေးထားသော Settlement ကို
+        // အသစ်ရွေးထားသည့် Pricing configuration နှင့် မရောစေရန် အရင်ရှင်းပါ။
+        const toggle = $("entrySettlementEnabled");
+        if (toggle) {
+          toggle.checked = false;
+          syncEntrySettlementUI();
+        }
+    }
     function autoFillPrice() {
+        resetEntrySettlementForServiceChange();
         const sName = $("serviceType").value;
         if(!sName) return;
         const pName = $("servicePackage") ? $("servicePackage").value : "";
@@ -6275,7 +6436,38 @@
       }).join("");
     }
 
-    // --- 🚀 NEW: Keyboard Shortcuts (Enter -> next field, Ctrl/Cmd+S -> Save) ---
+    function formatShortcutKey(event) {
+      const parts = [];
+      if (event.ctrlKey) parts.push("Ctrl");
+      if (event.metaKey) parts.push("Cmd");
+      if (event.altKey) parts.push("Alt");
+      if (event.shiftKey) parts.push("Shift");
+      const key = event.key === " " ? "Space" : (event.key === "Esc" ? "Escape" : event.key);
+      if (!["Control","Meta","Alt","Shift"].includes(key)) parts.push(key.length === 1 ? key.toUpperCase() : key);
+      return parts.join("+");
+    }
+    function shortcutMatches(event, shortcut) {
+      const wanted = String(shortcut || "").toLowerCase().replace(/\s+/g, "");
+      return wanted && formatShortcutKey(event).toLowerCase().replace(/\s+/g, "") === wanted;
+    }
+    function getConfiguredShortcut(name) {
+      return (automationSettings.keyboardShortcuts || DEFAULT_KEYBOARD_SHORTCUTS)[name] || DEFAULT_KEYBOARD_SHORTCUTS[name];
+    }
+    document.querySelectorAll("[data-shortcut-field]").forEach(input => {
+      input.addEventListener("keydown", event => {
+        if (["Tab","Shift","Control","Alt","Meta"].includes(event.key)) return;
+        event.preventDefault();
+        input.value = formatShortcutKey(event);
+      });
+      input.addEventListener("focus", () => input.select());
+    });
+    $("resetShortcutsBtn")?.addEventListener("click", () => {
+      document.querySelectorAll("[data-shortcut-field]").forEach(input => { input.value = DEFAULT_KEYBOARD_SHORTCUTS[input.dataset.shortcutField] || ""; });
+      const msg = $("shortcutSettingsMessage");
+      if (msg) { msg.textContent = "မူလ Shortcut များ ပြန်ထားပြီးပါပြီ။ Save Settings နှိပ်ပါ။"; msg.className = "message success"; }
+    });
+
+    // --- Keyboard Shortcuts (Enter -> next field, configurable action shortcuts) ---
     form.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "BUTTON") {
         e.preventDefault();
@@ -6286,12 +6478,37 @@
       }
     });
     document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-        const entryTab = $("tab-entry");
-        if (entryTab && entryTab.classList.contains("active")) {
-          e.preventDefault();
-          if ($("saveBtn") && !$("saveBtn").disabled) $("saveBtn").click();
-        }
+      const target = e.target;
+      const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT");
+      const entryTab = $("tab-entry");
+      const activeModal = document.querySelector(".modal-overlay:not(.hidden)");
+      const modalOkButton = activeModal?.querySelector("#appConfirmOk, #entryPaymentSave, #dashDepositSave, #saveQuickSettlementBtn, #saveDashboardServiceLocationBtn, #duplicateFreshnessConfirm");
+      const modalCancelButton = activeModal?.querySelector("#appConfirmCancel, #entryPaymentCancel, #dashDepositCancel, #cancelQuickSettlementModal, #cancelDashboardServiceLocationBtn, #duplicateFreshnessCancel, .close-btn");
+      if (activeModal && shortcutMatches(e, getConfiguredShortcut("modalOk")) && modalOkButton && modalOkButton.style.display !== "none" && !modalOkButton.disabled) {
+        e.preventDefault();
+        modalOkButton.click();
+      } else if (activeModal && shortcutMatches(e, getConfiguredShortcut("modalCancel")) && modalCancelButton) {
+        e.preventDefault();
+        modalCancelButton.click();
+      } else if (shortcutMatches(e, getConfiguredShortcut("save")) && entryTab?.classList.contains("active")) {
+        e.preventDefault();
+        if ($("saveBtn") && !$('saveBtn').disabled) $("saveBtn").click();
+      } else if (shortcutMatches(e, getConfiguredShortcut("saveNew")) && entryTab?.classList.contains("active")) {
+        e.preventDefault();
+        if ($("saveBtn") && !$('saveBtn').disabled) { $("saveBtn").dataset.saveAndNew = "true"; $("saveBtn").click(); }
+      } else if (shortcutMatches(e, getConfiguredShortcut("search")) && !typing) {
+        e.preventDefault();
+        const search = $("searchText") || $("phone");
+        search?.focus();
+      } else if (shortcutMatches(e, getConfiguredShortcut("entry"))) {
+        e.preventDefault(); $("entryTabBtn")?.click();
+      } else if (shortcutMatches(e, getConfiguredShortcut("dashboard"))) {
+        e.preventDefault(); document.querySelector('.tab-btn[data-tab="dashboard"]')?.click();
+      } else if (shortcutMatches(e, getConfiguredShortcut("invoice"))) {
+        e.preventDefault(); document.querySelector('.tab-btn[data-tab="invoice"]')?.click();
+      } else if (shortcutMatches(e, getConfiguredShortcut("close"))) {
+        const closeButton = document.querySelector(".modal-overlay:not(.hidden) .close-btn, .modal-overlay:not(.hidden) [data-close-modal]");
+        if (closeButton) { e.preventDefault(); closeButton.click(); }
       }
     });
 
@@ -6682,6 +6899,27 @@
       }
       return true;
     }
+    async function confirmEntrySmartSummary(data = {}) {
+      const money = value => Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const files = Array.from($("customerFiles")?.files || []).length + (accumulatedCustomerFiles || []).length;
+      const summary = [
+        `Customer: ${data.name || "-"}`,
+        `Phone: ${data.phone || "-"}`,
+        `Passport / Work Permit No.: ${data.docNumber || "-"}`,
+        `Service: ${data.serviceType || "-"}${data.servicePackage ? ` · ${data.servicePackage}` : ""}`,
+        `Location: ${data.location || "-"}`,
+        `Appointment: ${data.appointmentDate || "-"}${data.appointmentTime ? ` · ${data.appointmentTime}` : ""}`,
+        `Price: ${money(data.price)} ${data.currency || "THB"} · Discount: ${money(data.discountAmount)}`,
+        `Deposit: ${money(data.depositAmount)} ${data.currency || "THB"} · Balance: ${money(data.balanceAmount)} ${data.currency || "THB"}`,
+        `Status: ${data.customerStatus || "-"} · Payment: ${data.paymentType || "-"}`,
+        `Documents: ${files ? `${files} file(s)` : "မတင်ရသေးပါ"}`
+      ].join("\n");
+      return await showAppConfirm(summary, {
+        title: editingDocId ? "Update မလုပ်မီ အချက်အလက်စစ်ပါ" : "Save မလုပ်မီ အချက်အလက်စစ်ပါ",
+        subtitle: "အချက်အလက်မှန်ပါက ဆက်လုပ်ပါ။ မမှန်ပါက ပြန်ပြင်နိုင်ပါသည်။",
+        okText: editingDocId ? "OK · Update လုပ်မည်" : "OK · Save လုပ်မည်"
+      });
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); 
@@ -6696,17 +6934,17 @@
       const requiredPackages = dropdownSettings.servicePackages?.[selectedServiceType] || [];
       if (requiredPackages.length && !selectedServicePackage) {
         showToast("ဒီ Service အတွက် Package / Region ကို ရွေးပေးပါ", "error");
-        $("servicePackage")?.focus();
+        focusEntryField("servicePackage");
         return;
       }
       if (!selectedLocation) {
         showToast("ဝန်ဆောင်မှုယူမည့် Region / Location ကို ရွေးပေးပါ", "error");
-        $("location")?.focus();
+        focusEntryField("location");
         return;
       }
       if (!selectedPaymentValue) {
         showToast("ငွေပေးချေမှုအမျိုးအစားကို ရွေးပေးပါ။ Cash ကို အလိုအလျောက် မရွေးတော့ပါ", "error");
-        $("paymentType")?.focus();
+        focusEntryField("paymentType");
         return;
       }
 
@@ -6792,6 +7030,8 @@
         messageDiv.className = "message error";
         return;
       }
+
+      if (!await confirmEntrySmartSummary(data)) return;
 
       data.serviceCost = Number($("cost").value || 0);
       data.serviceProfit = total - data.serviceCost;
@@ -7319,6 +7559,30 @@
           await handleDashboardLaunchHash();
           await handleEntryPreviewHash();
         }
+    }
+
+    function startAppointmentRealtimeListener() {
+      if (appointmentRealtimeUnsubscribe) {
+        try { appointmentRealtimeUnsubscribe(); } catch (_) {}
+        appointmentRealtimeUnsubscribe = null;
+      }
+      if (currentRole === "guest") return;
+      appointmentRealtimeUnsubscribe = onSnapshot(collection(db, "appointments"), snap => {
+        const nextAppointments = snap.docs.map(ds => ({ id: ds.id, ...ds.data() }));
+        cachedAppointments = nextAppointments;
+        dashboardStatsAppointments = nextAppointments;
+        lastVisibleDoc = null;
+        if ($("loadMoreBtn")) $("loadMoreBtn").style.display = "none";
+        if ($("loadMoreToolbarBtn")) $("loadMoreToolbarBtn").style.display = "none";
+        renderAppointmentsTable();
+        updateSummaryCards(getDashboardBaseFiltered(nextAppointments));
+        if ($("tab-settlement")?.classList.contains("active") && typeof renderSettlementDashboard === "function") {
+          renderSettlementDashboard();
+        }
+      }, error => {
+        console.warn("Realtime appointment listener failed:", error);
+        appointmentRealtimeUnsubscribe = null;
+      });
     }
 
     let settlementRefreshPromise = null;
