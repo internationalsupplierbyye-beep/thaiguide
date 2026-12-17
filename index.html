@@ -568,6 +568,10 @@
     .toast-msg.progress { background: #0f172a; border: 1px solid rgba(255,255,255,.2); }
     .toast-msg.progress::before { content: "⏳"; margin-right: 8px; }
     @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    #blacklist-floating-alert{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10001;display:none;width:min(560px,calc(100vw - 28px));padding:13px 18px;border:2px solid #ef4444;border-radius:12px;background:#7f1d1d;color:#fff;box-shadow:0 12px 30px rgba(127,29,29,.38);font-size:13px;font-weight:900;line-height:1.45;text-align:center;animation:blacklistAlertIn .22s ease-out}
+    #blacklist-floating-alert .blacklist-alert-detail{margin-top:4px;font-size:11px;font-weight:700;color:#fee2e2}
+    #blacklist-floating-alert .blacklist-alert-help{margin-top:4px;font-size:10px;font-weight:600;color:#fecaca}
+    @keyframes blacklistAlertIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
     /* --- 🚀 ဤနေရာတွင် ဖျက်လိုက်သော Dark Mode CSS များကို ပြန်ထည့်ပါ --- */
     body.dark-mode {
       --card-bg: #1e293b;
@@ -793,7 +797,7 @@
     .settings-info-block { margin-top: 12px; background: #f8fafc; border-style: dashed; }
     .settings-info-block p { margin: 4px 0 0; color: #64748b; font-size: 11px; line-height: 1.5; }
     .service-pricing-editor { max-height: 360px; overflow:auto; padding:2px 4px 4px 0; }
-    .service-pricing-header, .service-pricing-row { display:grid; grid-template-columns:minmax(220px,1.45fr) 92px 102px minmax(145px,1fr) minmax(150px,1.1fr) 105px 58px; gap:7px; align-items:center; min-width:970px; }
+    .service-pricing-header, .service-pricing-row { display:grid; grid-template-columns:minmax(220px,1.45fr) 92px 102px minmax(145px,1fr) minmax(150px,1.1fr) 105px minmax(145px,1fr) 58px; gap:7px; align-items:center; min-width:1140px; }
     .service-pricing-header { position:sticky; top:0; z-index:2; padding:6px 7px; margin-bottom:5px; border-bottom:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; font-size:10px; font-weight:850; }
     .service-pricing-row { margin-bottom:6px; }
     .service-pricing-row input, .service-pricing-row select { width:100%; box-sizing:border-box; height:34px; min-height:34px; padding:6px 7px; font-size:11px; }
@@ -2038,6 +2042,7 @@
             <div class="field">
               <label for="socialName">Customer Social Name</label>
               <input type="text" id="socialName" placeholder="Fb / Line / Tg Name" />
+              <div id="entryBlacklistAlert" role="alert" style="display:none;margin-top:5px;padding:7px 9px;border-radius:7px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:11px;font-weight:800;line-height:1.4;"></div>
             </div>
 
             <div class="field">
@@ -2618,7 +2623,7 @@
         <div class="panel-card settings-panel-card">
           <div class="panel-header settings-main-header">
             <div>
-              <div class="panel-title"><span>⚙️ Global Settings</span> <span class="badge">Admin Only</span></div>
+              <div class="panel-title"><span>⚙️ Global Settings</span> <span class="badge">Admin / Manager</span></div>
               <div class="panel-desc">လိုအပ်သော Setting အမျိုးအစားကို ရွေးပြီး တစ်ပိုင်းချင်းစီ ပြင်ဆင်နိုင်ပါသည်။</div>
             </div>
             <button class="btn btn-secondary" id="saveSettings">Save Settings</button>
@@ -2639,6 +2644,9 @@
             </button>
             <button type="button" class="settings-tab" id="settingsTabUsers" role="tab" aria-selected="false" data-settings-tab="users">
               <span>👥</span><span>User Access</span>
+            </button>
+            <button type="button" class="settings-tab" id="settingsTabBlacklist" role="tab" aria-selected="false" data-settings-tab="blacklist">
+              <span>🚫</span><span>Black List</span>
             </button>
           </div>
 
@@ -2722,6 +2730,34 @@
                 </div>
                 <small style="margin:0 0 8px;">Auto ဖွင့်ထားသော Service / Package ကို Entry တွင်ရွေးလိုက်လျှင် Handler, ငွေဘက်နှင့် Amount ကို အော်တိုဖြည့်ပါမည်။ Entry မှာ ပြန်ပြင်နိုင်ပါသည်။</small>
                 <div id="servicePricingContainer" class="service-pricing-editor"></div>
+              </div>
+            </div>
+
+            <!-- 6. Black List -->
+            <div id="settings-panel-blacklist" class="settings-tab-panel" role="tabpanel" hidden>
+              <div class="settings-section-intro">
+                <strong>🚫 Black List</strong>
+                <span>ဖုန်းနံပါတ်၊ Passport / Work Permit No. သို့မဟုတ် Customer Social Name ကိုက်ညီလျှင် Service အသစ် Save မလုပ်နိုင်အောင် Alarm ပြပါမည်။</span>
+              </div>
+              <div class="settings-block settings-block-wide" style="border-color:#fecaca;background:#fff7f7;">
+                <div class="settings-block-heading-row">
+                  <div><h4>🚫 Blacklisted Customer Identifier</h4><small>Admin နှင့် Manager သာ Blacklist ထည့်ခြင်း၊ ပြန်ဖျက်ခြင်း ပြုလုပ်နိုင်ပါသည်။</small></div>
+                  <span class="settings-note" style="color:#b91c1c;">Admin / Manager</span>
+                </div>
+                <div class="inline-row" style="margin-top:10px;align-items:flex-end;">
+                  <div class="field" style="min-width:160px;flex:1;"><label for="blacklistType">အမျိုးအစား</label><select id="blacklistType"><option value="phone">Phone</option><option value="docNumber">Passport / Work Permit No.</option><option value="socialName">Customer Social Name</option></select></div>
+                  <div class="field" style="min-width:220px;flex:2;"><label for="blacklistValue">တန်ဖိုး</label><input type="text" id="blacklistValue" placeholder="ဥပမာ 0812345678 / AB123456 / Facebook Name" /></div>
+                  <div class="field" style="min-width:180px;flex:2;"><label for="blacklistReason">အကြောင်းပြချက် (ရွေးချယ်နိုင်)</label><input type="text" id="blacklistReason" placeholder="ဥပမာ မပေးရန် / Fraud" /></div>
+                  <button class="btn btn-danger" type="button" id="addBlacklistBtn">🚫 Blacklist ထည့်မည်</button>
+                </div>
+                <div id="blacklistMessage" class="message"></div>
+                <div class="toolbar" style="margin:10px 0 6px;">
+                  <div class="toolbar-group" style="flex:1 1 280px;"><span>🔎 ရှာရန်</span><input type="search" id="blacklistSearch" placeholder="Phone / Passport / Social Name / Reason" autocomplete="off" style="width:100%;" /></div>
+                  <button class="btn btn-outline" type="button" id="blacklistClearSearchBtn" style="padding:5px 9px;font-size:11px;">Clear</button>
+                </div>
+                <div style="max-height:360px;overflow:auto;margin-top:8px;border:1px solid #fecaca;border-radius:8px;background:#fff;">
+                  <table><thead><tr><th>အမျိုးအစား</th><th>တန်ဖိုး</th><th>အကြောင်းပြချက်</th><th>ထည့်သူ</th><th>Action</th></tr></thead><tbody id="blacklistTableBody"><tr><td colspan="5" style="text-align:center;padding:10px;">Blacklist မရှိသေးပါ</td></tr></tbody></table>
+                </div>
               </div>
             </div>
 
@@ -2876,7 +2912,6 @@
                 </div>
               </div>
             </div>
-          </div>
 
             <div id="settings-panel-users" class="settings-tab-panel" role="tabpanel" hidden>
         <div class="user-access-panel">
@@ -2923,6 +2958,7 @@
           </div>
         </div>
             </div>
+          </div>
           <div id="settingsMessage" class="message"></div>
         </div>
       </section>
@@ -3136,6 +3172,7 @@
 ကျေးဇူးအထူးတင်ပါတယ် ခင်ဗျ။`;
     let paymentSettings = { promptPayId: "", promptPayId2: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", promptPayNote2: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
     let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null };
+    let blacklistEntries = [];
     let autoCancelPromise = null;
     let invoiceLogoDataUrl = "";
 
@@ -3273,6 +3310,25 @@
     function isCancelLikeStatus(status) {
       const value = String(status || "").trim().toLowerCase();
       return value === "cancel" || value.startsWith("auto cancel");
+    }
+    function getCancelledSettlementPatch() {
+      return {
+        entrySettlementEnabled: false,
+        sourceName: "Direct / ကိုယ်တိုင်ရ",
+        agentName: null,
+        agentPayable: 0,
+        agentCommission: 0,
+        sourceStatus: "pending",
+        agentSettlementStatus: "pending",
+        handlerName: null,
+        serviceProviderName: null,
+        handlerSettlementType: null,
+        serviceProviderSettlementType: null,
+        handlerSettlementAmount: 0,
+        serviceProviderSettlementAmount: 0,
+        handlerSettlementStatus: "pending",
+        serviceProviderSettlementStatus: "pending"
+      };
     }
     function isSettlementEligible(data = {}) {
       const status = String(getCaseStatus(data) || "").trim().toLowerCase();
@@ -3503,8 +3559,10 @@
     }
     async function updateAppointmentWithAudit(id, patch = {}, action = "update") {
       const before = (cachedAppointments || []).find(a => a.id === id) || {};
-      const normalized = normalizeAppointmentModel({ ...before, ...patch });
-      const finalPatch = { ...patch, ...normalized, updatedAt: serverTimestamp(), updatedBy: currentUserName };
+      const requestedStatus = patch.customerStatus ?? patch.caseStatus;
+      const settlementPatch = isCancelLikeStatus(requestedStatus) ? getCancelledSettlementPatch() : {};
+      const normalized = normalizeAppointmentModel({ ...before, ...patch, ...settlementPatch });
+      const finalPatch = { ...patch, ...settlementPatch, ...normalized, updatedAt: serverTimestamp(), updatedBy: currentUserName };
       await updateDoc(doc(db, "appointments", id), finalPatch);
       const local = (cachedAppointments || []).find(a => a.id === id); if (local) Object.assign(local, finalPatch);
       await syncSettlementRecords(id, { ...before, ...finalPatch });
@@ -3880,7 +3938,8 @@
       const isFinance = currentRole === "finance";
       const isStaff = currentRole === "staff";
 
-      const canManageSystem = isAdmin;
+      const canManageSystem = isAdmin || isManager;
+      const canViewLogs = isAdmin;
       const canViewSettlement = isAdmin || isManager || isFinance;
       const canViewProfit = isAdmin || isManager;
       const canEditDelete = isAdmin || isManager;
@@ -3889,12 +3948,13 @@
 
       if (settingsTabBtn) settingsTabBtn.style.display = canManageSystem ? "" : "none";
       if (settingsPanel) settingsPanel.style.display = canManageSystem ? "" : "none";
+      if ($("settingsTabUsers")) $("settingsTabUsers").style.display = isAdmin ? "" : "none";
       if (settlementTabBtn) settlementTabBtn.style.display = canViewSettlement ? "" : "none";
       if (settlementPanel) settlementPanel.style.display = canViewSettlement ? "" : "none";
       const logsTabBtn = $("logsTabBtn");
       const logsPanel = $("tab-logs");
-      if (logsTabBtn) logsTabBtn.style.display = canManageSystem ? "" : "none";
-      if (logsPanel) logsPanel.style.display = canManageSystem ? "" : "none";
+      if (logsTabBtn) logsTabBtn.style.display = canViewLogs ? "" : "none";
+      if (logsPanel) logsPanel.style.display = canViewLogs ? "" : "none";
 
       if (entryTabBtn) entryTabBtn.style.display = canEntry ? "" : "none";
       if ($("exportCsv")) $("exportCsv").style.display = canEditDelete ? "" : "none";
@@ -3934,7 +3994,7 @@
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
-        if (tab === "settings" && currentRole !== "admin") return;
+        if (tab === "settings" && !(currentRole === "admin" || currentRole === "manager")) return;
         if (tab === "settlement" && !(currentRole === "admin" || currentRole === "manager" || currentRole === "finance")) return;
         if (tab === "entry" && currentRole === "finance") return;
 
@@ -4272,16 +4332,21 @@
       const handlerOptions = ["ကိုယ်တိုင်လုပ်", ...(dropdownSettings.handlerList || [])].filter((v, i, arr) => v && arr.indexOf(v) === i);
       const handlerOptionHtml = (selected) => handlerOptions.map(n => `<option value="${String(n).replace(/"/g,'&quot;')}" ${n === selected ? "selected" : ""}>${n}</option>`).join("");
       const typeOptionHtml = (selected) => `<option value="" ${!selected ? "selected" : ""}>-- ရွေးရန် --</option><option value="payable" ${selected === "payable" ? "selected" : ""}>Handler ကို ပေးရန်</option><option value="receivable" ${selected === "receivable" ? "selected" : ""}>Handler ဆီမှ ရရန်</option>`;
+      const locationOptionHtml = (selected) => {
+        const locations = [...(dropdownSettings.locations || [])];
+        if (selected && !locations.includes(selected)) locations.unshift(selected);
+        return `<option value="" ${!selected ? "selected" : ""}>-- Manual ရွေးရန် --</option>` + locations.map(n => `<option value="${String(n).replace(/"/g,'&quot;')}" ${n === selected ? "selected" : ""}>${n}</option>`).join("");
+      };
       const header = document.createElement("div");
       header.className = "service-pricing-header";
-      header.innerHTML = `<span>Service / Package</span><span>Cost</span><span>Price</span><span>Default Handler</span><span>Settlement Type</span><span>Handler Amount</span><span>Auto</span>`;
+      header.innerHTML = `<span>Service / Package</span><span>Cost</span><span>Price</span><span>Default Handler</span><span>Settlement Type</span><span>Handler Amount</span><span>Default Location</span><span>Auto</span>`;
       container.appendChild(header);
       
       const createRow = (key, label) => {
         const row = document.createElement("div");
         row.dataset.spKey = key;
         row.className = "service-pricing-row";
-        const sp = servicePricing[key] || { cost: "", price: "", defaultHandler: "ကိုယ်တိုင်လုပ်", handlerSettlementType: "", defaultHandlerAmount: "", autoSettlement: false };
+        const sp = servicePricing[key] || { cost: "", price: "", defaultHandler: "ကိုယ်တိုင်လုပ်", handlerSettlementType: "", defaultHandlerAmount: "", defaultLocation: "", autoSettlement: false };
         row.innerHTML = `
           <span title="${label}" class="service-pricing-label">${label}</span>
           <input type="number" min="0" step="0.01" placeholder="Cost" data-sp-cost value="${sp.cost ?? ""}">
@@ -4289,6 +4354,7 @@
           <select data-sp-handler>${handlerOptionHtml(sp.defaultHandler || "ကိုယ်တိုင်လုပ်")}</select>
           <select data-sp-handler-type>${typeOptionHtml(sp.handlerSettlementType || "")}</select>
           <input type="number" min="0" step="0.01" placeholder="Amount" data-sp-handler-amount value="${sp.defaultHandlerAmount ?? ""}">
+          <select data-sp-location>${locationOptionHtml(sp.defaultLocation || "")}</select>
           <label class="service-pricing-auto"><input type="checkbox" data-sp-auto ${sp.autoSettlement === true ? "checked" : ""}> ဖွင့်</label>
         `;
         container.appendChild(row);
@@ -4333,6 +4399,8 @@
         if (paySnap.exists()) { paymentSettings = { ...paymentSettings, ...paySnap.data() }; }
         const autoSnap = await getDoc(doc(db, "settings", "automation"));
         if (autoSnap.exists()) { automationSettings = { ...automationSettings, ...autoSnap.data() }; }
+        const blacklistSnap = await getDoc(doc(db, "settings", "blacklist"));
+        if (blacklistSnap.exists()) blacklistEntries = Array.isArray(blacklistSnap.data().entries) ? blacklistSnap.data().entries : [];
       } catch (e) { console.error("Load settings error:", e); }
 
       renderDropdowns();
@@ -4348,6 +4416,7 @@
       if ($("handlerSetting")) $("handlerSetting").value = dropdownSettings.handlerList.join("\n");
       if ($("autoCancelNoticedDays")) $("autoCancelNoticedDays").value = automationSettings.noticedAutoCancelDays ?? "";
       if ($("autoCancelPendingExpiryDays")) $("autoCancelPendingExpiryDays").value = automationSettings.pendingExpiryAutoCancelDays ?? "";
+      renderBlacklistTable();
 
       if ($("packagesSetting")) {
           let pkgArr = [];
@@ -4388,6 +4457,66 @@
       if ($("tgThreadDoc")) $("tgThreadDoc").value = telegramSettings.threadDoc || "";
     }
 
+    function blacklistLabel(type) {
+      return type === "phone" ? "Phone" : type === "docNumber" ? "Passport / Work Permit No." : "Social Name";
+    }
+    function getBlacklistMatches(data = {}) {
+      const values = { phone: normalizeSmartMatchValue(data.phone), docNumber: normalizeSmartMatchValue(data.docNumber), socialName: normalizeSmartMatchValue(data.socialName) };
+      return (blacklistEntries || []).filter(entry => entry && values[entry.type] && normalizeSmartMatchValue(entry.value) === values[entry.type]);
+    }
+    function updateEntryBlacklistAlert() {
+      const alert = $("entryBlacklistAlert");
+      let floating = $("blacklist-floating-alert");
+      if (!floating) {
+        floating = document.createElement("div");
+        floating.id = "blacklist-floating-alert";
+        document.body.appendChild(floating);
+      }
+      if (alert) { alert.style.display = "none"; alert.textContent = ""; }
+      const matches = getBlacklistMatches({ phone: $("phone")?.value, docNumber: $("docNumber")?.value, socialName: $("socialName")?.value });
+      if (!matches.length) { floating.style.display = "none"; floating.innerHTML = ""; return; }
+      const detail = matches.map(entry => `${blacklistLabel(entry.type)}: ${String(entry.value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]))}${entry.reason ? ` · ${String(entry.reason).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]))}` : ""}`).join("<br>");
+      floating.innerHTML = `🚫 BLACKLIST ALERT — ဒီ Customer ကို Service မပေးရပါ<div class="blacklist-alert-detail">${detail}</div><div class="blacklist-alert-help">Admin / Manager က Black List မှ ပြန်ဖျက်ပြီးမှသာ ဆက်လုပ်နိုင်ပါမည်။</div>`;
+      floating.style.display = "block";
+    }
+    function renderBlacklistTable() {
+      const body = $("blacklistTableBody");
+      if (!body) return;
+      const canManage = currentRole === "admin" || currentRole === "manager";
+      const search = normalizeSmartMatchValue($("blacklistSearch")?.value || "");
+      const visibleEntries = (blacklistEntries || []).map((entry, index) => ({ entry, index })).filter(({ entry }) => !search || [entry.type, blacklistLabel(entry.type), entry.value, entry.reason, entry.createdBy].some(value => normalizeSmartMatchValue(value).includes(search)));
+      const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+      if (!blacklistEntries.length) { body.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:10px;">Blacklist မရှိသေးပါ</td></tr>`; return; }
+      if (!visibleEntries.length) { body.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:10px;">ရှာဖွေမှုနှင့် ကိုက်ညီသော Blacklist မရှိပါ</td></tr>`; return; }
+      body.innerHTML = visibleEntries.map(({ entry, index }) => `<tr><td>${esc(blacklistLabel(entry.type))}</td><td style="font-weight:800;color:#991b1b;">${esc(entry.value)}</td><td>${esc(entry.reason || "-")}</td><td>${esc(entry.createdBy || "-")}</td><td>${canManage ? `<button type="button" class="btn btn-danger blacklist-delete-btn" data-index="${index}" style="padding:4px 8px;font-size:11px;">🗑️ ပြန်ဖျက်မည်</button>` : "-"}</td></tr>`).join("");
+      body.querySelectorAll(".blacklist-delete-btn").forEach(button => button.addEventListener("click", async () => {
+        if (!(currentRole === "admin" || currentRole === "manager")) return showToast("Admin သို့မဟုတ် Manager သာ Blacklist ဖျက်နိုင်ပါသည်", "error");
+        const index = Number(button.dataset.index), removed = blacklistEntries[index];
+        if (!removed || !await showAppConfirm(`${removed.value} ကို Blacklist မှ ပြန်ဖျက်မည်။ ဆက်လုပ်မလား?`, { title: "Blacklist ပြန်ဖျက်ရန်", danger: true, okText: "OK · ပြန်ဖျက်မည်" })) return;
+        blacklistEntries.splice(index, 1);
+        try { await setDoc(doc(db, "settings", "blacklist"), { entries: blacklistEntries, updatedAt: serverTimestamp(), updatedBy: currentUserName }, { merge: true }); renderBlacklistTable(); updateEntryBlacklistAlert(); showToast("✅ Blacklist မှ ပြန်ဖျက်ပြီးပါပြီ။ Customer ကို ပြန်လက်ခံနိုင်ပါပြီ။", "success"); }
+        catch (error) { blacklistEntries.splice(index, 0, removed); renderBlacklistTable(); showToast("Blacklist ပြန်ဖျက်မရပါ: " + error.message, "error"); }
+      }));
+    }
+    $("addBlacklistBtn")?.addEventListener("click", async () => {
+      if (!(currentRole === "admin" || currentRole === "manager")) return showToast("Admin သို့မဟုတ် Manager သာ Blacklist ထည့်နိုင်ပါသည်", "error");
+      const type = $("blacklistType")?.value || "phone", value = $("blacklistValue")?.value.trim() || "", reason = $("blacklistReason")?.value.trim() || "", msg = $("blacklistMessage");
+      if (!value) { if (msg) { msg.textContent = "Blacklist တန်ဖိုး ထည့်ပါ။"; msg.className = "message error"; } return; }
+      if (blacklistEntries.some(entry => entry.type === type && normalizeSmartMatchValue(entry.value) === normalizeSmartMatchValue(value))) { if (msg) { msg.textContent = "ဒီတန်ဖိုးက Blacklist ထဲမှာ ရှိပြီးသားပါ။"; msg.className = "message error"; } return; }
+      const entry = { type, value, reason, createdBy: currentUserName, createdAt: new Date().toISOString() };
+      blacklistEntries.push(entry);
+      try {
+        await setDoc(doc(db, "settings", "blacklist"), { entries: blacklistEntries, updatedAt: serverTimestamp(), updatedBy: currentUserName }, { merge: true });
+        const affected = (cachedAppointments || []).filter(a => getBlacklistMatches(a).length);
+        $("blacklistValue").value = ""; $("blacklistReason").value = "";
+        if (msg) { msg.textContent = affected.length ? `✅ Blacklist ထည့်ပြီးပါပြီ။ ရှိပြီးသား Appointment ${affected.length} ခုကို မဖျက်ထားပါ — လိုအပ်လျှင် သီးခြား Cancel / Settlement စီမံပါ။` : "✅ Blacklist ထည့်ပြီးပါပြီ။"; msg.className = "message success"; }
+        renderBlacklistTable(); updateEntryBlacklistAlert();
+      }
+      catch (error) { blacklistEntries.pop(); if (msg) { msg.textContent = "❌ Blacklist သိမ်းမရပါ: " + error.message; msg.className = "message error"; } }
+    });
+    $("blacklistSearch")?.addEventListener("input", renderBlacklistTable);
+    $("blacklistClearSearchBtn")?.addEventListener("click", () => { if ($("blacklistSearch")) $("blacklistSearch").value = ""; renderBlacklistTable(); });
+
     $("saveSettings").addEventListener("click", async () => {
       if(currentRole !== "admin") return;
       const msg = $("settingsMessage"); msg.textContent = ""; msg.className = "message";
@@ -4426,6 +4555,7 @@
           defaultHandler: row.querySelector("[data-sp-handler]")?.value || "ကိုယ်တိုင်လုပ်",
           handlerSettlementType: row.querySelector("[data-sp-handler-type]")?.value || "",
           defaultHandlerAmount: numberValue("[data-sp-handler-amount]"),
+          defaultLocation: row.querySelector("[data-sp-location]")?.value || "",
           autoSettlement: !!row.querySelector("[data-sp-auto]")?.checked
         };
       });
@@ -4548,12 +4678,29 @@
        pkgSelect.disabled = pkgs.length === 0;
     }
     
+    let lastAutoLocation = "";
     function autoFillPrice() {
         const sName = $("serviceType").value;
         if(!sName) return;
         const pName = $("servicePackage") ? $("servicePackage").value : "";
         const key = (pName && pName !== "") ? `${sName}::${pName}` : sName;
         const sp = servicePricing[key];
+        const locationSelect = $("location");
+        if (locationSelect) {
+          const configuredLocation = sp?.defaultLocation || "";
+          if (configuredLocation) {
+            if (![...locationSelect.options].some(option => option.value === configuredLocation)) {
+              const option = document.createElement("option");
+              option.value = option.textContent = configuredLocation;
+              locationSelect.appendChild(option);
+            }
+            locationSelect.value = configuredLocation;
+            lastAutoLocation = configuredLocation;
+          } else {
+            if (lastAutoLocation && locationSelect.value === lastAutoLocation) locationSelect.value = "";
+            lastAutoLocation = "";
+          }
+        }
         if(sp) {
            if(sp.cost !== undefined) $("cost").value = sp.cost;
            if(sp.price !== undefined) $("price").value = sp.price; 
@@ -4629,6 +4776,7 @@
       if (!$("socialName").value) $("socialName").value = latestData.socialName || "";
       if (!$("socialLink").value) $("socialLink").value = latestData.socialLink || "";
       if (!$("channel").value) ensureOption($("channel"), latestData.channel);
+      updateEntryBlacklistAlert();
 
       // ✨ Visual Warning (Form ကို အရောင်ပြောင်းပြီး သတိပေးခြင်း)
       const formCard = $("appointmentForm").closest(".panel-card");
@@ -6085,11 +6233,12 @@
       }
     }
     $("entrySettlementEnabled")?.addEventListener("change", () => { syncEntrySettlementUI(); updateEntrySettlementNotice(); });
+    ["phone", "docNumber", "socialName"].forEach(id => $(id)?.addEventListener("input", updateEntryBlacklistAlert));
     $("agentName")?.addEventListener("change", () => { syncEntrySettlementUI(); updateEntrySettlementNotice(); });
     $("customerStatus")?.addEventListener("change", () => updateEntrySettlementNotice());
     $("agentPayable")?.addEventListener("input", () => updateEntrySettlementNotice());
     $("serviceProviderSettlementAmount")?.addEventListener("input", () => updateEntrySettlementNotice());
-    $("appointmentForm")?.addEventListener("reset", () => setTimeout(() => { syncPaymentTypeOptions("Cash", "Cash"); syncEntrySettlementUI(); syncEntryDateDisplays(); updateEntrySettlementNotice(); }, 0));
+    $("appointmentForm")?.addEventListener("reset", () => setTimeout(() => { syncPaymentTypeOptions("Cash", "Cash"); syncEntrySettlementUI(); syncEntryDateDisplays(); updateEntrySettlementNotice(); updateEntryBlacklistAlert(); }, 0));
     $("serviceProviderName")?.addEventListener("change", () => {
       syncSettlementInputState();
       updateEntrySettlementNotice();
@@ -6463,7 +6612,7 @@
 
     // Smart entry checks are advisory only. They never overwrite existing Entry behavior.
     function normalizeSmartMatchValue(value) {
-      return String(value || "").trim().toLowerCase().replace(/[\s\-()\.\/]/g, "");
+      return String(value || "").trim().toLowerCase().replace(/[\s\-().]/g, "");
     }
     function getSmartCustomerMatches(data = {}) {
       const phone = normalizeSmartMatchValue(data.phone);
@@ -6492,6 +6641,13 @@
       return "";
     }
     async function runSmartEntryChecks(data = {}) {
+      const blacklistMatches = getBlacklistMatches(data);
+      if (blacklistMatches.length) {
+        const details = blacklistMatches.map(entry => `• ${blacklistLabel(entry.type)}: ${entry.value}${entry.reason ? ` · ${entry.reason}` : ""}`).join("\n");
+        showToast("🚫 BLACKLIST ALERT — ဒီ Customer ကို Service မပေးရပါ", "error");
+        const proceed = await showAppConfirm(`Blacklist နှင့် ကိုက်ညီပါသည်။\n\n${details}\n\nAdmin သို့မဟုတ် Manager က Blacklist မှ ပြန်ဖျက်ပြီးမှသာ Service အသစ် အပ်နိုင်ပါမည်။`, { title: "🚫 Blacklist Customer", subtitle: "Save မလုပ်နိုင်ပါ", danger: true, okText: "နားလည်ပါပြီ" });
+        return false;
+      }
       const matches = getSmartCustomerMatches(data);
       if (matches.length) {
         const latest = matches[0];
@@ -6639,6 +6795,7 @@
 
       data.serviceCost = Number($("cost").value || 0);
       data.serviceProfit = total - data.serviceCost;
+      if (isCancelLikeStatus(data.customerStatus)) Object.assign(data, getCancelledSettlementPatch());
       Object.assign(data, normalizeAppointmentModel(data));
       if (manualPortraitCropDataUrl) {
         data.portraitWatermarkData = manualPortraitCropDataUrl;
