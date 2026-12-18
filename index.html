@@ -399,7 +399,7 @@
       z-index: -1; pointer-events: none; 
     }
     .invoice-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;z-index:0}
-    .invoice-watermark-content{width:180%;height:200%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(11,minmax(0,1fr));align-items:center;justify-items:center;gap:0;transform:none;opacity:.065;white-space:nowrap;color:#64748b;text-align:center}
+    .invoice-watermark-content{width:180%;height:200%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;gap:0;transform:none;opacity:.065;white-space:nowrap;color:#64748b;text-align:center}
     .invoice-watermark-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;width:100%;overflow:visible;transform:rotate(-28deg);}
     .invoice-watermark-col-up{transform:translateY(-8px) rotate(-28deg)}
     .invoice-watermark-col-down{transform:translateY(8px) rotate(-28deg)}
@@ -991,7 +991,9 @@
       border-radius: 15px;
       background: #f8fafc;
       gap: 16px;
+      contain: layout paint style;
     }
+    #tab-invoice.active { animation: none; }
     #tab-invoice .invoice-controls {
       padding: 16px;
       border: 1px solid #e2e8f0;
@@ -2573,7 +2575,7 @@
               <div class="invoice-inner">
                 <div class="invoice-header-main">
                   <div class="invoice-logo">
-                    <img id="invoiceLogoImage" src="logo.png" alt="Thailand Guide Logo" onerror="this.style.display='none'">
+                    <img id="invoiceLogoImage" src="logo.png" loading="lazy" decoding="async" alt="Thailand Guide Logo" onerror="this.style.display='none'">
                   </div>
                   <div style="display:flex;flex-direction:column;gap:2px;">
                     <div class="invoice-brand">THAILAND GUIDE - ထိုင်းလမ်းညွှန်</div>
@@ -2604,7 +2606,7 @@
     <div id="invoiceQrCaption" class="invoice-qr-caption" style="width:100%; color:#4f46e5; font-size:16px; font-weight:900; line-height:1.25; margin:0 0 8px; text-align:center;">ငွေပေးချေရန် Scan ဖတ်ပါ</div>
     <div class="promptpay-qr-wrap">
       <img id="invDynamicQR" src="" style="width: 85px; height: 85px; border: 2px solid #4f46e5; border-radius: 8px; padding: 3px; object-fit: contain;" alt="PromptPay QR" />
-      <img id="promptpayLogo" class="promptpay-logo" src="promptpay-logo.png" alt="PromptPay logo" onerror="this.style.display='none'" />
+      <img id="promptpayLogo" class="promptpay-logo" src="promptpay-logo.png" loading="lazy" decoding="async" alt="PromptPay logo" onerror="this.style.display='none'" />
     </div>
     <div id="invQrAccountName" style="display:none; color:#334155; font-size:10px; font-weight:700; line-height:1.25; margin-top:3px;"></div>
 </div>
@@ -3246,6 +3248,7 @@
     let dashboardStatsAppointments = [];
     let dashboardStatsPromise = null;
     let appointmentRealtimeUnsubscribe = null;
+    let dashboardRealtimeRenderPending = false;
     let lastFilteredAppointments = [];
     let lastSavedDocId = null;
     let lastSavedData = null;
@@ -4075,7 +4078,12 @@
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         $("tab-" + tab).classList.add("active");
-        if (tab === "settlement") refreshAllAppointmentsForSettlement();
+        if (tab === "dashboard" && dashboardRealtimeRenderPending) {
+          renderAppointmentsTable();
+          updateSummaryCards(getDashboardBaseFiltered(cachedAppointments));
+          dashboardRealtimeRenderPending = false;
+        }
+        if (tab === "settlement" && typeof renderSettlementDashboard === "function") renderSettlementDashboard();
       });
     });
 
@@ -7574,8 +7582,14 @@
         lastVisibleDoc = null;
         if ($("loadMoreBtn")) $("loadMoreBtn").style.display = "none";
         if ($("loadMoreToolbarBtn")) $("loadMoreToolbarBtn").style.display = "none";
-        renderAppointmentsTable();
-        updateSummaryCards(getDashboardBaseFiltered(nextAppointments));
+        const dashboardActive = $("tab-dashboard")?.classList.contains("active");
+        if (dashboardActive) {
+          renderAppointmentsTable();
+          updateSummaryCards(getDashboardBaseFiltered(nextAppointments));
+          dashboardRealtimeRenderPending = false;
+        } else {
+          dashboardRealtimeRenderPending = true;
+        }
         if ($("tab-settlement")?.classList.contains("active") && typeof renderSettlementDashboard === "function") {
           renderSettlementDashboard();
         }
@@ -7588,6 +7602,10 @@
     let settlementRefreshPromise = null;
     async function refreshAllAppointmentsForSettlement() {
       if (currentRole === "guest") return;
+      if (appointmentRealtimeUnsubscribe) {
+        renderSettlementDashboard();
+        return;
+      }
       if (settlementRefreshPromise) return settlementRefreshPromise;
       const settlementBody = $("settlementTableBody");
       if (settlementBody) settlementBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:12px;">Settlement စာရင်းအပြည့်ကို Load လုပ်နေပါသည်...</td></tr>`;
@@ -9679,9 +9697,8 @@
         let data = previewData || cachedData;
         let createdAt = new Date();
 
-        if (!previewData) {
-          // Saved Invoice များကို Firestore မှ နောက်ဆုံး Data ပြန်ဖတ်မည်။
-          // Dashboard cache ရှိလျှင် Firestore document ID ကို သုံးသဖြင့် invoice ID query ထက် မြန်သည်။
+        if (!previewData && !cachedData) {
+          // Realtime cache မရသေးသည့် အခြေအနေမှာသာ Firestore ကို fallback ဖတ်မည်။
           const firestoreId = cachedData?.id || id;
           const snap = await getDoc(doc(db, "appointments", firestoreId));
           if (snap.exists()) {
@@ -9731,7 +9748,8 @@
         if (watermarkContent) {
           const watermarkName = String(data.name || "").trim();
           watermarkContent.innerHTML = "";
-          for (let i = 0; i < 88; i++) {
+          // Watermark ကို လုံလောက်အောင်ပြသပြီး DOM အရွယ်အစားမကြီးစေရန် လျှော့ထားသည်။
+          for (let i = 0; i < 40; i++) {
             const item = document.createElement("div");
             const columnIndex = i % 8;
             item.className = `invoice-watermark-item ${columnIndex % 2 === 0 ? "invoice-watermark-col-up" : "invoice-watermark-col-down"}`;
