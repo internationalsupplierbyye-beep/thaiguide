@@ -2814,6 +2814,7 @@
                 <div class="settings-block-heading-row"><div><h4>အမြန်လုပ်ဆောင်ချက်များ</h4><small>ဥပမာ <code>Ctrl+S</code>၊ <code>Ctrl+Enter</code>၊ <code>Alt+1</code>၊ <code>Escape</code></small></div><button type="button" class="btn btn-outline" id="resetShortcutsBtn">မူလအတိုင်းပြန်ထားမည်</button></div>
                 <div class="settings-field-grid shortcut-settings-grid">
                   <div class="field"><label for="shortcutSave">Save</label><input id="shortcutSave" type="text" data-shortcut-field="save" placeholder="Ctrl+S" autocomplete="off" /></div>
+                  <div class="field"><label for="shortcutUpdate">Update Appointment</label><input id="shortcutUpdate" type="text" data-shortcut-field="update" placeholder="Ctrl+Shift+S" autocomplete="off" /></div>
                   <div class="field"><label for="shortcutSaveNew">Save &amp; New</label><input id="shortcutSaveNew" type="text" data-shortcut-field="saveNew" placeholder="Ctrl+Enter" autocomplete="off" /></div>
                   <div class="field"><label for="shortcutSearch">Customer Search / Search Focus</label><input id="shortcutSearch" type="text" data-shortcut-field="search" placeholder="Ctrl+K" autocomplete="off" /></div>
                   <div class="field"><label for="shortcutEntry">Entry Tab</label><input id="shortcutEntry" type="text" data-shortcut-field="entry" placeholder="Alt+1" autocomplete="off" /></div>
@@ -3238,7 +3239,7 @@
 
 ကျေးဇူးအထူးတင်ပါတယ် ခင်ဗျ။`;
     let paymentSettings = { promptPayId: "", promptPayId2: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", promptPayNote2: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
-    const DEFAULT_KEYBOARD_SHORTCUTS = { save: "Ctrl+S", saveNew: "Ctrl+Enter", search: "Ctrl+K", entry: "Alt+1", dashboard: "Alt+2", invoice: "Alt+3", modalOk: "Enter", modalCancel: "Escape", close: "Alt+Escape" };
+    const DEFAULT_KEYBOARD_SHORTCUTS = { save: "Ctrl+S", update: "Ctrl+Shift+S", saveNew: "Ctrl+Enter", search: "Ctrl+K", entry: "Alt+1", dashboard: "Alt+2", invoice: "Alt+3", modalOk: "Enter", modalCancel: "Escape", close: "Alt+Escape" };
     let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null, keyboardShortcuts: { ...DEFAULT_KEYBOARD_SHORTCUTS } };
     let blacklistEntries = [];
     let autoCancelPromise = null;
@@ -6498,6 +6499,9 @@
       } else if (activeModal && shortcutMatches(e, getConfiguredShortcut("modalCancel")) && modalCancelButton) {
         e.preventDefault();
         modalCancelButton.click();
+      } else if (shortcutMatches(e, getConfiguredShortcut("update")) && entryTab?.classList.contains("active") && editingDocId) {
+        e.preventDefault();
+        if ($("saveBtn") && !$('saveBtn').disabled) $("saveBtn").click();
       } else if (shortcutMatches(e, getConfiguredShortcut("save")) && entryTab?.classList.contains("active")) {
         e.preventDefault();
         if ($("saveBtn") && !$('saveBtn').disabled) $("saveBtn").click();
