@@ -2589,7 +2589,7 @@
                     <img id="invoiceLogoImage" src="logo.png" loading="lazy" decoding="async" alt="Thailand Guide Logo" onerror="this.style.display='none'">
                   </div>
                   <div style="display:flex;flex-direction:column;gap:2px;">
-                    <div class="invoice-brand">THAILAND GUIDE - ထိုင်းလမ်းညွှန်</div>
+                    <div class="invoice-brand" id="invoiceBrand">THAILAND GUIDE - ထိုင်းလမ်းညွှန်</div>
                     <div class="invoice-sub" id="invSubtitle">ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်</div>
                   </div>
                 </div>
@@ -2887,6 +2887,11 @@
                   <textarea id="settingPaymentChannelNames" rows="4" placeholder="KPay = K Pay\nWave Pay = Wave Money\nKBZ Bank = KBZ Pay"></textarea>
                   <small>Invoice မှာ သီးသန့်ပြမည့် Application Name ကို <b>Channel အမှတ်အသား = ပြလိုသောနာမည်</b> ပုံစံ တစ်ကြောင်းစီထည့်ပါ။ မထည့်ထားသော Channel များမှာ Application Name မပေါ်ပါ။</small>
                 </div>
+              </div>
+              <div class="settings-block settings-block-wide">
+                <h4>🏷️ Invoice Brand / ခေါင်းစဉ်</h4>
+                <input type="text" id="settingInvoiceBrand" placeholder="THAILAND GUIDE - ထိုင်းလမ်းညွှန်" />
+                <small>Invoice အပေါ်ဆုံးမှာ ပြမည့် Brand စာသားကို ပြင်နိုင်ပါသည်။ မထည့်ထားလျှင် လက်ရှိစာသားအတိုင်း ပြပါမည်။</small>
               </div>
               <div class="settings-block settings-block-wide">
                 <h4>🧾 Invoice Subtitle</h4>
@@ -3252,7 +3257,7 @@
 လူကြီးမင်း {name} ရဲ့ {serviceType} ဝန်ဆောင်မှုသည် {expiryDate} ရက်ပိုင်းတွင် သက်တမ်းပြီးဆုံးမယ်လို့ မျှော်လင့်ပါတယ် ခင်ဗျ။ ဆက်လက်ပြီး သက်တမ်းတိုးဝန်ဆောင်မှုရယူလိုပါက ထိုင်းလမ်းညွှန်ဘက်မှ စီစဉ်ပေးပါ့မယ် ခင်ဗျ။ စီစဉ်ပေးဖို့လိုအပ်ပါက အကြောင်းပြန်ပေးနိုင်ပါတယ် ခင်ဗျ။
 
 ကျေးဇူးအထူးတင်ပါတယ် ခင်ဗျ။`;
-    let paymentSettings = { promptPayId: "", promptPayId2: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", promptPayNote2: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
+    let paymentSettings = { promptPayId: "", promptPayId2: "", mmQRs: "", thaiBanks: "", myanmarBanks: "", paymentChannelNames: "", promptPayNote: "", promptPayNote2: "", mmQrNote: "", thaiBankNote: "", myanmarBankNote: "", invoiceBrand: "THAILAND GUIDE - ထိုင်းလမ်းညွှန်", invoiceSubtitle: "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်", invoicePosLocation: "Yangon", invoiceFooter: "", expiryMessageTemplate: DEFAULT_EXPIRY_MESSAGE_TEMPLATE };
     const DEFAULT_KEYBOARD_SHORTCUTS = { save: "Ctrl+S", update: "Ctrl+Shift+S", saveNew: "Ctrl+Enter", search: "Ctrl+K", entry: "Alt+1", dashboard: "Alt+2", invoice: "Alt+3", modalOk: "Enter", modalCancel: "Escape", close: "Alt+Escape" };
     let automationSettings = { noticedAutoCancelDays: null, pendingExpiryAutoCancelDays: null, keyboardShortcuts: { ...DEFAULT_KEYBOARD_SHORTCUTS } };
     let blacklistEntries = [];
@@ -4653,6 +4658,7 @@
       if ($("settingMmQrNote")) $("settingMmQrNote").value = paymentSettings.mmQrNote || "";
       if ($("settingThaiBankNote")) $("settingThaiBankNote").value = paymentSettings.thaiBankNote || "";
       if ($("settingMyanmarBankNote")) $("settingMyanmarBankNote").value = paymentSettings.myanmarBankNote || "";
+      if ($("settingInvoiceBrand")) $("settingInvoiceBrand").value = paymentSettings.invoiceBrand || "THAILAND GUIDE - ထိုင်းလမ်းညွှန်";
       if ($("settingInvoiceSubtitle")) $("settingInvoiceSubtitle").value = paymentSettings.invoiceSubtitle || "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်";
       if ($("settingInvoicePosLocation")) $("settingInvoicePosLocation").value = paymentSettings.invoicePosLocation || "Yangon";
       if ($("settingInvoiceFooter")) $("settingInvoiceFooter").value = paymentSettings.invoiceFooter || "";
@@ -4800,6 +4806,7 @@
       paymentSettings.mmQrNote = $("settingMmQrNote")?.value.trim() || "";
       paymentSettings.thaiBankNote = $("settingThaiBankNote")?.value.trim() || "";
       paymentSettings.myanmarBankNote = $("settingMyanmarBankNote")?.value.trim() || "";
+      paymentSettings.invoiceBrand = $("settingInvoiceBrand")?.value.trim() || "THAILAND GUIDE - ထိုင်းလမ်းညွှန်";
       paymentSettings.invoiceSubtitle = $("settingInvoiceSubtitle")?.value.trim() || "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်";
       paymentSettings.invoicePosLocation = $("settingInvoicePosLocation")?.value.trim() || "Yangon";
       paymentSettings.invoiceFooter = $("settingInvoiceFooter")?.value.trim() || "";
@@ -9820,7 +9827,6 @@
       if (!id) { msg.textContent = "Invoice ID ထည့်ပါ (သို့) Dashboard မှ Invoice ကိုနှိပ်ပါ"; msg.className = "message error"; return; }
 
       try {
-        await inlineInvoiceLogo();
         const cachedData = (cachedAppointments || []).find(x => (x.invoiceId || x.id || "").toUpperCase() === id);
         const previewData = entryPreviewData && String(entryPreviewData.invoiceId || entryPreviewData.id || "").toUpperCase() === id && !cachedData
           ? entryPreviewData
@@ -9855,6 +9861,7 @@
         const footerText = paymentSettings.invoiceFooter || "ဝန်ဆောင်မှုအသုံးပြုပေးသည့်အတွက် ကျေးဇူးတင်ပါတယ်။ ဤ Invoice ကို မှတ်တမ်းအဖြစ် သိမ်းထားပါ။";
         if ($("invFooterText")) $("invFooterText").textContent = footerText;
 
+        if($("invoiceBrand")) $("invoiceBrand").textContent = paymentSettings.invoiceBrand || "THAILAND GUIDE - ထိုင်းလမ်းညွှန်";
         if($("invSubtitle")) $("invSubtitle").textContent = paymentSettings.invoiceSubtitle || "ထိုင်းနိုင်ငံမှာဘာပဲလိုလို ထိုင်းလမ်းညွှန်ရှိပါတယ်";
         if($("lblCustomerInfo")) $("lblCustomerInfo").textContent = t.customerInfo;
         if($("lblServiceInfoText")) $("lblServiceInfoText").textContent = t.serviceDetail;
@@ -10056,7 +10063,7 @@
                     try {
                         qrContainer.style.display = "block";
                         if (promptPayLogo) {
-                            await inlinePromptPayLogo();
+                            inlinePromptPayLogo();
                             promptPayLogo.style.display = "block";
                         }
                         if (qrAccountName) {
