@@ -562,13 +562,16 @@
 
     /* --- 🚀 NEW: Toast Notification Styles --- */
     #toast-container {
-      position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+      position: fixed; bottom: 20px; left: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;
     }
     .toast-msg {
-      padding: 14px 24px; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600;
+      position:relative; display:flex; align-items:flex-start; gap:12px; padding:14px 42px 14px 24px; border-radius:8px; color:#fff; font-size:14px; font-weight:600;
       box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: slideInRight 0.3s ease forwards;
       min-width: 250px; text-align: left; pointer-events: auto; cursor: pointer;
     }
+    .toast-msg-text{display:block;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+    .toast-close{position:absolute;top:6px;right:8px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;font-weight:900;line-height:22px;cursor:pointer}
+    .toast-close:hover{background:rgba(255,255,255,.32)}
     .toast-msg.actionable:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .toast-msg.success { background: #16a34a; }
     .toast-msg.error { background: #dc2626; }
@@ -3869,13 +3872,23 @@
       }
       const toast = document.createElement('div');
       toast.className = `toast-msg ${type}`;
-      toast.textContent = msg;
+      const text = document.createElement("span");
+      text.className = "toast-msg-text";
+      text.textContent = msg;
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "toast-close";
+      close.textContent = "×";
+      close.title = "ပိတ်မည်";
+      close.setAttribute("aria-label", "Notification ပိတ်မည်");
+      close.addEventListener("click", event => { event.stopPropagation(); if (activeProgressToast === toast) activeProgressToast = null; toast.remove(); });
+      toast.append(text, close);
       container.appendChild(toast);
       
       if (type !== "progress") setTimeout(() => {
         toast.style.animation = 'fadeOutUp 0.3s ease forwards';
         setTimeout(() => toast.remove(), 300);
-      }, 3000);
+      }, 7000);
       return toast;
     }
     let activeProgressToast = null;
@@ -3886,7 +3899,8 @@
         activeProgressToast.dataset.progress = "true";
         activeProgressToast.style.cursor = "default";
       } else {
-        activeProgressToast.textContent = msg;
+        const progressText = activeProgressToast.querySelector(".toast-msg-text");
+        if (progressText) progressText.textContent = msg;
         activeProgressToast.className = `toast-msg ${type} progress`;
         activeProgressToast.dataset.progress = "true";
       }
@@ -3895,7 +3909,8 @@
     }
     function finishProgressToast(msg, type = "success") {
       if (!activeProgressToast || !document.body.contains(activeProgressToast)) return showToast(msg, type);
-      activeProgressToast.textContent = msg;
+      const finishedText = activeProgressToast.querySelector(".toast-msg-text");
+      if (finishedText) finishedText.textContent = msg;
       activeProgressToast.className = `toast-msg ${type}`;
       activeProgressToast.dataset.progress = "false";
       const finishedToast = activeProgressToast;
