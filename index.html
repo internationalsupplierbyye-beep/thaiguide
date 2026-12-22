@@ -173,6 +173,12 @@
     .invoice-display-options .toggle input{margin:0;width:14px;height:14px;flex:0 0 auto}
     .invoice-note-option-title{font-size:11px;font-weight:800;color:#475569;white-space:nowrap}
     .invoice-display-options-divider{width:1px;height:18px;background:#cbd5e1;display:inline-block}
+    .app-confirm-summary-layout{display:flex;align-items:flex-start;gap:14px;}
+    .app-confirm-summary-text{flex:1 1 auto;min-width:0;}
+    .app-confirm-crop-preview{display:none;flex:0 0 118px;width:118px;padding:7px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;text-align:center;}
+    .app-confirm-crop-preview img{display:block;width:102px;height:112px;object-fit:cover;margin:0 auto 5px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;}
+    .app-confirm-crop-preview small{display:block;color:#3730a3;font-size:10px;font-weight:800;line-height:1.2;}
+    @media(max-width:480px){.app-confirm-summary-layout{gap:8px}.app-confirm-crop-preview{flex-basis:92px;width:92px;padding:5px}.app-confirm-crop-preview img{width:80px;height:92px}}
     @media (max-width:700px){.invoice-display-options{gap:8px 12px}.invoice-display-options-divider{display:none}}
     #tab-dashboard table td:nth-child(14) .settlement-detail-lines{font-size:9.5px !important}
     .tab-btn{
@@ -571,6 +577,8 @@
     .toast-msg.progress::before { content: "⏳"; margin-right: 8px; }
     @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     #blacklist-floating-alert{position:fixed;left:18px;right:auto;bottom:18px;top:auto;transform:none;z-index:900;display:none;width:min(560px,calc(100vw - 36px));max-width:calc(100vw - 36px);height:auto;min-height:0;max-height:min(180px,calc(100vh - 36px));overflow-x:auto;overflow-y:auto;box-sizing:border-box;padding:13px 18px;border:2px solid #ef4444;border-radius:12px;background:#7f1d1d;color:#fff;box-shadow:0 12px 30px rgba(127,29,29,.38);font-size:13px;font-weight:900;line-height:1.45;text-align:center;white-space:nowrap;pointer-events:none;animation:blacklistAlertIn .22s ease-out}
+    #dashboard-manual-reload-floating{position:fixed;right:18px;bottom:18px;z-index:950;display:none;align-items:center;gap:7px;padding:10px 13px;border:1px solid #93c5fd;border-radius:999px;background:#eff6ff;color:#1d4ed8;box-shadow:0 8px 22px rgba(30,64,175,.24);font-size:12px;font-weight:900;cursor:grab;user-select:none;touch-action:none;white-space:nowrap}
+    #dashboard-manual-reload-floating:active{cursor:grabbing}
     #blacklist-floating-alert .blacklist-alert-detail{margin-top:4px;font-size:11px;font-weight:700;color:#fee2e2;white-space:nowrap}
     #blacklist-floating-alert .blacklist-alert-help{margin-top:4px;font-size:10px;font-weight:600;color:#fecaca;white-space:nowrap}
     @keyframes blacklistAlertIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -3162,7 +3170,10 @@
           <div><h3 id="appConfirmTitle" style="margin:0;color:#991b1b;font-size:17px;">အတည်ပြုရန်</h3><div id="appConfirmSubtitle" style="margin-top:4px;color:#64748b;font-size:12px;">လုပ်ဆောင်ချက်ကို ဆက်လုပ်မလား?</div></div>
         </div>
         <div class="modal-body" style="padding:16px 2px 4px;">
-          <div id="appConfirmMessage" style="color:#334155;line-height:1.75;font-size:14px;white-space:pre-line;"></div>
+          <div class="app-confirm-summary-layout">
+            <div id="appConfirmMessage" class="app-confirm-summary-text" style="color:#334155;line-height:1.75;font-size:14px;white-space:pre-line;"></div>
+            <div id="appConfirmCropPreview" class="app-confirm-crop-preview" aria-label="Crop Preview"></div>
+          </div>
           <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap;">
             <button class="btn btn-outline" type="button" id="appConfirmCancel">Cancel</button>
             <button class="btn btn-danger" type="button" id="appConfirmOk">OK · ဆက်လုပ်မည်</button>
@@ -3250,6 +3261,8 @@
     let dashboardStatsPromise = null;
     let appointmentRealtimeUnsubscribe = null;
     let dashboardRealtimeRenderPending = false;
+    const dashboardLocalStatusUpdates = new Set();
+    const dashboardHeldRows = new Map();
     let lastFilteredAppointments = [];
     let lastSavedDocId = null;
     let lastSavedData = null;
@@ -3257,6 +3270,45 @@
     let lastVisibleDoc = null; 
 
     const $ = (id) => document.getElementById(id);
+    function clearDashboardHeldRows() {
+      dashboardHeldRows.clear();
+      dashboardLocalStatusUpdates.clear();
+      highlightDocId = null;
+      const prompt = $("dashboard-manual-reload-floating");
+      if (prompt) prompt.style.display = "none";
+    }
+    function showDashboardManualReloadPrompt() {
+      let prompt = $("dashboard-manual-reload-floating");
+      if (!prompt) {
+        prompt = document.createElement("button");
+        prompt.id = "dashboard-manual-reload-floating";
+        prompt.type = "button";
+        prompt.innerHTML = "🔄 <span>Reload</span>";
+        document.body.appendChild(prompt);
+        let dragging = false, moved = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+        prompt.addEventListener("pointerdown", event => {
+          dragging = true; moved = false; prompt.setPointerCapture?.(event.pointerId);
+          const rect = prompt.getBoundingClientRect();
+          startX = event.clientX; startY = event.clientY; startLeft = rect.left; startTop = rect.top;
+          prompt.style.left = `${rect.left}px`; prompt.style.top = `${rect.top}px`; prompt.style.right = "auto"; prompt.style.bottom = "auto";
+        });
+        prompt.addEventListener("pointermove", event => {
+          if (!dragging) return;
+          const dx = event.clientX - startX, dy = event.clientY - startY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          const maxLeft = Math.max(0, window.innerWidth - prompt.offsetWidth);
+          const maxTop = Math.max(0, window.innerHeight - prompt.offsetHeight);
+          prompt.style.left = `${Math.min(maxLeft, Math.max(0, startLeft + dx))}px`;
+          prompt.style.top = `${Math.min(maxTop, Math.max(0, startTop + dy))}px`;
+        });
+        prompt.addEventListener("pointerup", event => {
+          dragging = false; prompt.releasePointerCapture?.(event.pointerId);
+          if (!moved) { clearDashboardHeldRows(); loadAppointments(false); }
+        });
+        prompt.addEventListener("pointercancel", () => { dragging = false; });
+      }
+      prompt.style.display = "inline-flex";
+    }
     const MYANMAR_DIGITS = "၀၁၂၃၄၅၆၇၈၉";
     function toEnglishDigits(value) {
       return String(value ?? "").replace(/[၀-၉]/g, ch => String(MYANMAR_DIGITS.indexOf(ch)));
@@ -4278,7 +4330,8 @@
       const candidates = [
         url,
         "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
-        "https://images.weserv.nl/?url=" + encodeURIComponent(url)
+        "https://images.weserv.nl/?url=" + encodeURIComponent(String(url).replace(/^https?:\/\//, "")),
+        "https://wsrv.nl/?url=" + encodeURIComponent(String(url).replace(/^https?:\/\//, ""))
       ];
       for (const candidate of candidates) {
         try {
@@ -5482,7 +5535,7 @@
       result.style.display = "flex";
     }
 
-    function openManualPortraitCrop(src, name) {
+    function openManualPortraitCrop(src, name, sourceForCrop = src) {
       const expanded = $("documentPreviewExpanded");
       const grid = $("documentPreviewGrid");
       const empty = $("documentPreviewEmpty");
@@ -5501,7 +5554,7 @@
       const actions = document.createElement("div"); actions.className = "manual-portrait-crop-actions";
       const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "btn btn-outline"; cancel.textContent = "မလုပ်တော့ပါ";
       cancel.addEventListener("click", () => expandDocumentPreview({ src, name, isIframe: false, openUrl: src }));
-      const save = document.createElement("button"); save.type = "button"; save.className = "btn btn-primary"; save.textContent = "💾 လူပုံ Crop သိမ်းမည်"; save.disabled = true;
+      const save = document.createElement("button"); save.type = "button"; save.className = "btn btn-primary"; save.textContent = "💾 လူပုံ Crop သိမ်းမည်"; save.disabled = false;
       actions.append(cancel, save); panel.append(title, zoomRow, canvas, actions); expanded.appendChild(panel);
       const image = new Image();
       let selection = null, dragging = false, cropDataReady = false, fitScale = 1, zoomLevel = 1, panX = 0, panY = 0, interactionMode = "crop";
@@ -5513,7 +5566,26 @@
       const distance = () => { const values = [...pointers.values()]; return values.length < 2 ? 0 : Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y); };
       modeBtn.addEventListener("click", () => { interactionMode = interactionMode === "crop" ? "move" : "crop"; lastPoint = null; modeBtn.textContent = interactionMode === "crop" ? "✂️ Crop Mode" : "✋ Move Mode"; });
       rotateCropBtn.addEventListener("click", async () => {
-        if (!cropDataReady || !image.naturalWidth || !image.naturalHeight) {
+        if (!cropDataReady) {
+          rotateCropBtn.disabled = true;
+          rotateCropBtn.textContent = "⏳ ပုံပြင်ဆင်နေပါသည်...";
+          try {
+            const cropSource = await getBase64FromUrl(editCropSource);
+            if (!String(cropSource).startsWith("data:")) throw new Error("image conversion unavailable");
+            cropDataReady = true;
+            image.removeAttribute("crossorigin");
+            image.src = cropSource;
+            await new Promise(resolve => { if (image.complete && image.naturalWidth) resolve(); else image.addEventListener("load", resolve, { once:true }); });
+          } catch (error) {
+            rotateCropBtn.disabled = false;
+            rotateCropBtn.textContent = "↻ Rotate 90°";
+            showToast("❌ ပုံကို Rotate လုပ်ရန် မပြင်ဆင်နိုင်သေးပါ။ ပုံကို ပြန်ရွေးပြီး ခဏစောင့်ပါ။", "error");
+            return;
+          }
+          rotateCropBtn.disabled = false;
+          rotateCropBtn.textContent = "↻ Rotate 90°";
+        }
+        if (!image.naturalWidth || !image.naturalHeight) {
           showToast("⏳ ပုံဖတ်ပြီးစီးမှ Rotate လုပ်နိုင်ပါမည်", "error");
           return;
         }
@@ -5547,9 +5619,9 @@
       canvas.addEventListener("wheel", event => { event.preventDefault(); zoomLevel = Math.max(1, Math.min(3, zoomLevel + (event.deltaY < 0 ? .12 : -.12))); zoom.value = zoomLevel.toFixed(2); draw(); }, { passive:false });
       canvas.addEventListener("pointerdown", event => { const p = point(event); pointers.set(event.pointerId, p); canvas.setPointerCapture?.(event.pointerId); if (pointers.size === 2) { pinchDistance = distance(); pinchZoom = zoomLevel; dragging = false; return; } dragging = true; lastPoint = p; if (interactionMode === "crop") selection = { x:p.x, y:p.y, w:0, h:0 }; draw(); });
       canvas.addEventListener("pointermove", event => { const p = point(event); if (pointers.has(event.pointerId)) pointers.set(event.pointerId, p); if (pointers.size >= 2 && pinchDistance) { zoomLevel = Math.max(1, Math.min(3, pinchZoom * distance() / pinchDistance)); zoom.value = zoomLevel.toFixed(2); draw(); return; } if (!dragging) return; if (interactionMode === "move" && lastPoint) { panX += p.x - lastPoint.x; panY += p.y - lastPoint.y; lastPoint = p; } else if (interactionMode === "crop" && selection) { selection.w = p.x - selection.x; selection.h = p.y - selection.y; } draw(); });
-      const endPointer = event => { pointers.delete(event.pointerId); if (pointers.size < 2) pinchDistance = 0; dragging = false; lastPoint = null; if (interactionMode === "crop" && selection && Math.abs(selection.w) > 8 && Math.abs(selection.h) > 8) save.disabled = !cropDataReady; };
+      const endPointer = event => { pointers.delete(event.pointerId); if (pointers.size < 2) pinchDistance = 0; dragging = false; lastPoint = null; if (interactionMode === "crop" && selection && Math.abs(selection.w) > 8 && Math.abs(selection.h) > 8) save.disabled = false; };
       canvas.addEventListener("pointerup", endPointer); canvas.addEventListener("pointercancel", endPointer);
-      image.onload = () => { title.textContent = cropDataReady ? "👤 Scroll / Pinch ဖြင့် Zoom၊ Move Mode ဖြင့် ရွှေ့ပြီး Crop Mode ဖြင့် ရွေးပါ" : "👤 ပုံမြင်ရပါပြီ — Crop Save ခလုတ်ဖွင့်ရန် ပုံဖတ်နေဆဲ..."; const maxWidth = Math.min(760, image.naturalWidth || image.width); fitScale = maxWidth / (image.naturalWidth || image.width); canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * fitScale)); canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * fitScale)); draw(); };
+      image.onload = () => { if (String(image.src).startsWith("data:")) cropDataReady = true; title.textContent = cropDataReady ? "👤 Scroll / Pinch ဖြင့် Zoom၊ Move Mode ဖြင့် ရွှေ့ပြီး Crop Mode ဖြင့် ရွေးပါ" : "👤 ပုံမြင်ရပါပြီ — အကွက်ရွေးပြီး Crop Save နှိပ်ပါ"; const maxWidth = Math.min(760, image.naturalWidth || image.width); fitScale = maxWidth / (image.naturalWidth || image.width); canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * fitScale)); canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * fitScale)); draw(); };
       image.onerror = () => { title.textContent = "❌ ပုံကို Crop Tool ထဲ မဖွင့်နိုင်ပါ — ပုံဖိုင်ကို အရင်ရွေးပါ"; save.disabled = true; };
       save.addEventListener("click", () => { if (!selection || !cropDataReady) return; const v = view(), sx = Math.min(selection.x, selection.x + selection.w), sy = Math.min(selection.y, selection.y + selection.h), sw = Math.abs(selection.w), sh = Math.abs(selection.h), sourceX = Math.max(0, (sx - v.dx) / (fitScale * zoomLevel)), sourceY = Math.max(0, (sy - v.dy) / (fitScale * zoomLevel)), sourceW = Math.min(image.naturalWidth - sourceX, sw / (fitScale * zoomLevel)), sourceH = Math.min(image.naturalHeight - sourceY, sh / (fitScale * zoomLevel)), out = document.createElement("canvas"); out.width = 180; out.height = 160; out.getContext("2d").drawImage(image, sourceX, sourceY, sourceW, sourceH, 0, 0, out.width, out.height); try { manualPortraitCropDataUrl = out.toDataURL("image/jpeg", .82); } catch (error) { showToast("❌ Crop မသိမ်းနိုင်သေးပါ။ ပုံဖတ်ပြီးစီးရန် ခဏစောင့်ပါ။", "error"); return; } showManualPortraitResult(manualPortraitCropDataUrl); const status = $("documentPreviewStatus"); if (status) status.textContent = "✅ လူပုံ Crop သိမ်းထားပါပြီ"; showToast("✅ လူပုံ Crop သိမ်းထားပါပြီ", "success"); showDocumentPreviewGrid(); });
       title.textContent = "⏳ Crop Tool ထဲသို့ ပုံဖတ်နေပါသည်...";
@@ -5557,7 +5629,8 @@
       image.removeAttribute("crossorigin");
       image.src = src;
       // In the background, try to obtain a same-origin/data URL so Save Crop can work too.
-      getBase64FromUrl(src).then(cropSource => {
+      const editCropSource = driveThumbnailUrl(sourceForCrop, 1600) || sourceForCrop;
+      getBase64FromUrl(editCropSource).then(cropSource => {
           if (String(cropSource).startsWith("data:")) {
             cropDataReady = true;
             if (selection && Math.abs(selection.w) > 8 && Math.abs(selection.h) > 8) save.disabled = false;
@@ -5591,7 +5664,7 @@
         cropBtn.type = "button";
         cropBtn.className = "document-preview-expanded-close";
         cropBtn.textContent = "👤 လူပုံ Crop";
-        cropBtn.addEventListener("click", () => openManualPortraitCrop(src, name));
+        cropBtn.addEventListener("click", () => openManualPortraitCrop(src, name, openUrl || src));
         header.appendChild(cropBtn);
       }
       header.appendChild(closeBtn);
@@ -5896,6 +5969,8 @@
           const isPdf = file.type === "application/pdf";
           const url = URL.createObjectURL(file);
           documentPreviewObjectUrls.push(url);
+          if (!isPdf) {
+          }
           appendDocumentThumb({
             src: isPdf ? null : url,
             name: file.name,
@@ -6926,10 +7001,13 @@
         `Status: ${data.customerStatus || "-"} · Payment: ${data.paymentType || "-"}`,
         `Documents: ${files ? `${files} file(s)` : "မတင်ရသေးပါ"}`
       ].join("\n");
+      const savedCrop = editingDocId ? (cachedAppointments.find(item => item.id === editingDocId)?.portraitWatermarkData || "") : "";
+      const cropPreview = manualPortraitCropDataUrl || savedCrop || data.portraitWatermarkData || "";
       return await showAppConfirm(summary, {
         title: editingDocId ? "Update မလုပ်မီ အချက်အလက်စစ်ပါ" : "Save မလုပ်မီ အချက်အလက်စစ်ပါ",
         subtitle: "အချက်အလက်မှန်ပါက ဆက်လုပ်ပါ။ မမှန်ပါက ပြန်ပြင်နိုင်ပါသည်။",
-        okText: editingDocId ? "OK · Update လုပ်မည်" : "OK · Save လုပ်မည်"
+        okText: editingDocId ? "OK · Update လုပ်မည်" : "OK · Save လုပ်မည်",
+        previewImage: cropPreview
       });
     }
 
@@ -7587,11 +7665,13 @@
         if ($("loadMoreBtn")) $("loadMoreBtn").style.display = "none";
         if ($("loadMoreToolbarBtn")) $("loadMoreToolbarBtn").style.display = "none";
         const dashboardActive = $("tab-dashboard")?.classList.contains("active");
-        if (dashboardActive) {
+        const localStatusSnapshot = snap.docChanges().some(change => dashboardLocalStatusUpdates.has(change.doc.id));
+        if (localStatusSnapshot) snap.docChanges().forEach(change => dashboardLocalStatusUpdates.delete(change.doc.id));
+        if (dashboardActive && !localStatusSnapshot) {
           renderAppointmentsTable();
           updateSummaryCards(getDashboardBaseFiltered(nextAppointments));
           dashboardRealtimeRenderPending = false;
-        } else {
+        } else if (!localStatusSnapshot) {
           dashboardRealtimeRenderPending = true;
         }
         if ($("tab-settlement")?.classList.contains("active") && typeof renderSettlementDashboard === "function") {
@@ -8166,11 +8246,20 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const baseFiltered = getDashboardBaseFiltered(cachedAppointments);
+      dashboardHeldRows.forEach((until, heldId) => {
+        if (until > Date.now() && !baseFiltered.some(item => item.id === heldId)) {
+          const heldRecord = cachedAppointments.find(item => item.id === heldId);
+          if (heldRecord) baseFiltered.push(heldRecord);
+        }
+      });
       const summarySource = dashboardStatsAppointments.length ? dashboardStatsAppointments : cachedAppointments;
       updateSummaryCards(getDashboardBaseFiltered(summarySource));
       renderSettlementDashboard();
 
       const finalFiltered = baseFiltered.filter(a => {
+         const heldUntil = dashboardHeldRows.get(a.id);
+         if (heldUntil && heldUntil > Date.now()) return true;
+         if (heldUntil) dashboardHeldRows.delete(a.id);
          if (a.isDraft) return viewMode === "all" || viewMode === "All" || viewMode.toLowerCase() === "draft";
          const s = getCaseStatus(a).toLowerCase();
          
@@ -8642,6 +8731,8 @@
             const autoPaymentPatch = completedPaymentPatch(currentAppointment, newVal);
             const restorePaymentPatch = restorePaymentAfterCompleted(currentAppointment, newVal);
             const paymentChanged = Object.keys(autoPaymentPatch).length > 0 || Object.keys(restorePaymentPatch).length > 0;
+            dashboardLocalStatusUpdates.add(docId);
+            setTimeout(() => dashboardLocalStatusUpdates.delete(docId), 10000);
             await updateAppointmentWithAudit(docId, { customerStatus: newVal, caseStatus: newVal, statusChangedAt: serverTimestamp(), completedAt: newVal === "Completed" ? serverTimestamp() : null, ...autoPaymentPatch, ...restorePaymentPatch }, "case_status_update");
             e.target.className = `status-select ${newVal.toLowerCase()}`;
             e.target.dataset.oldstatus = newVal;
@@ -8655,10 +8746,14 @@
               renderSettlementDashboard();
               // Local Cache တွင်ပါ အချိန်ကို ချက်ချင်း Update လုပ်ပေးမည်
               cachedAppointments[idx].updatedAt = { 
-                  toDate: () => new Date(), 
+                  toDate: () => new Date(),
                   toMillis: () => Date.now() 
               };
-              
+              highlightDocId = docId;
+              dashboardHeldRows.set(docId, Number.MAX_SAFE_INTEGER);
+              showDashboardManualReloadPrompt();
+              renderAppointmentsTable();
+
               if (newVal === "Completed" && oldVal !== "Completed") {
                 await sendCompletedTelegram(cachedAppointments[idx]);
               }
@@ -8675,6 +8770,7 @@
               setTimeout(() => showInvoiceToast(currentAppointment, `Payment Status ${Object.keys(autoPaymentPatch).length ? "ကို PAID Auto ပြောင်းပြီး" : "မူလအခြေအနေသို့ ပြန်ထားပြီး"}`, "info"), 120);
             }
           } catch(err) {
+            dashboardLocalStatusUpdates.delete(docId);
             showAppNotice("Status Update Error: " + err.message + "\n\n(Firebase Rule တွင် Update လုပ်ခွင့်ပေးထားရန် လိုအပ်ပါသည်)", { title: "Status Update မအောင်မြင်ပါ" });
             e.target.value = oldVal;
           }
@@ -8813,6 +8909,7 @@
       const title = $("appConfirmTitle");
       const subtitle = $("appConfirmSubtitle");
       const messageEl = $("appConfirmMessage");
+      const cropPreviewEl = $("appConfirmCropPreview");
       const okBtn = $("appConfirmOk");
       const cancelBtn = $("appConfirmCancel");
       if (!modal || !okBtn || !cancelBtn) return Promise.resolve(false);
@@ -8820,6 +8917,19 @@
       title.textContent = options.title || "အတည်ပြုရန်";
       subtitle.textContent = options.subtitle || "လုပ်ဆောင်ချက်ကို ဆက်လုပ်မလား?";
       messageEl.textContent = String(message || "");
+      if (cropPreviewEl) {
+        cropPreviewEl.innerHTML = "";
+        const previewImage = String(options.previewImage || "").trim();
+        if (previewImage) {
+          const img = document.createElement("img");
+          img.src = previewImage;
+          img.alt = "Customer portrait crop";
+          cropPreviewEl.appendChild(img);
+          cropPreviewEl.style.display = "block";
+        } else {
+          cropPreviewEl.style.display = "none";
+        }
+      }
       okBtn.textContent = options.okText || "OK · ဆက်လုပ်မည်";
       cancelBtn.textContent = options.cancelText || "Cancel";
       okBtn.className = options.danger === false ? "btn btn-primary" : "btn btn-danger";
@@ -8847,12 +8957,14 @@
       const title = $("appConfirmTitle");
       const subtitle = $("appConfirmSubtitle");
       const messageEl = $("appConfirmMessage");
+      const cropPreviewEl = $("appConfirmCropPreview");
       const okBtn = $("appConfirmOk");
       const cancelBtn = $("appConfirmCancel");
       if (!modal || !okBtn || !cancelBtn) return;
       title.textContent = options.title || "အသိပေးချက်";
       subtitle.textContent = options.subtitle || "ဆက်လက်လုပ်ဆောင်နိုင်ပါသည်။";
       messageEl.textContent = String(message || "");
+      if (cropPreviewEl) { cropPreviewEl.innerHTML = ""; cropPreviewEl.style.display = "none"; }
       okBtn.textContent = options.okText || "OK";
       okBtn.className = "btn btn-primary";
       cancelBtn.style.display = "none";
@@ -9231,7 +9343,7 @@
       document.querySelector('.tab-btn[data-tab="entry"]').click();
     }
 
-    $("reloadAppointments").addEventListener("click", () => loadAppointments(false));
+    $("reloadAppointments").addEventListener("click", () => { clearDashboardHeldRows(); loadAppointments(false); });
     $("applyFilter").addEventListener("click", renderAppointmentsTable);
 
     ["settlementSourceFilter","settlementHandlerFilter","settlementServiceFilter","settlementDirectionFilter","settlementStatusFilter","settlementDateFrom","settlementDateTo"].forEach(id => {
