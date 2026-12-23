@@ -6866,6 +6866,41 @@
       }
     }
 
+    function showUploadRetryToast(message, retryFn) {
+      const toast = showToast(message, "error");
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className = "toast-retry";
+      retryBtn.textContent = "Retry";
+      retryBtn.style.cssText = "margin-left:auto;padding:5px 9px;border:1px solid rgba(255,255,255,.65);border-radius:6px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;cursor:pointer;white-space:nowrap;";
+      retryBtn.addEventListener("click", async event => {
+        event.stopPropagation();
+        retryBtn.disabled = true;
+        retryBtn.textContent = "⏳";
+        try { await retryFn(); toast.remove(); }
+        catch (error) { retryBtn.disabled = false; retryBtn.textContent = "Retry"; showToast("❌ Retry မအောင်မြင်ပါ: " + error.message, "error"); }
+      });
+      toast.appendChild(retryBtn);
+      return toast;
+    }
+
+    async function retryDocumentUploadForAppointment(file, appointmentId, invoiceId, channels = {}) {
+      let uploadObj;
+      try { uploadObj = await compressImageIfNeed(file, { maxWidth: 1400, maxHeight: 1400, quality: 0.78 }); }
+      catch (_) { uploadObj = await readRawUploadPayload(file); }
+      const newLinks = [];
+      if (channels.drive) newLinks.push(await uploadToGoogleDrive(uploadObj));
+      if (channels.telegram) await uploadToTelegramDocument(uploadObj.file, invoiceId || appointmentId);
+      if (newLinks.length) {
+        const currentSnap = await getDoc(doc(db, "appointments", appointmentId));
+        const currentLinks = currentSnap.exists() && Array.isArray(currentSnap.data().documentLinks) ? currentSnap.data().documentLinks : [];
+        await updateDoc(doc(db, "appointments", appointmentId), { documentLinks: [...currentLinks, ...newLinks], updatedAt: serverTimestamp(), updatedBy: currentUserName });
+        const cacheIdx = cachedAppointments.findIndex(x => x.id === appointmentId);
+        if (cacheIdx > -1) cachedAppointments[cacheIdx].documentLinks = [...(cachedAppointments[cacheIdx].documentLinks || []), ...newLinks];
+        notifyAppointmentChange(appointmentId, "documents_retry");
+      }
+    }
+
     // Dashboard VIEW DOCS မှနေ၍ ဖိုင်အသစ်များ ထပ်တင်ရန်။
     async function appendDocumentsFromDocsModal(appointment, docId, input, button, statusEl, refresh) {
       const canUpload = currentRole === "admin" || currentRole === "manager";
@@ -6875,6 +6910,7 @@
       const oldLinks = Array.isArray(appointment.documentLinks) ? [...appointment.documentLinks] : [];
       const addedLinks = [];
       const failures = [];
+      const failedItems = [];
       button.disabled = true;
       input.disabled = true;
       try {
@@ -6896,6 +6932,7 @@
           const [driveResult, telegramResult] = await Promise.all([driveTask, telegramTask]);
           if (!driveResult.ok) failures.push(`${originalFile.name} · Google Drive: ${driveResult.error.message}`);
           if (!telegramResult.ok) failures.push(`${originalFile.name} · Telegram: ${telegramResult.error.message}`);
+          if (!driveResult.ok || !telegramResult.ok) failedItems.push({ file: originalFile, drive: !driveResult.ok, telegram: !telegramResult.ok });
         }
         if (addedLinks.length) {
           const newLinks = [...oldLinks, ...addedLinks];
@@ -6910,7 +6947,10 @@
         }
         input.value = "";
         statusEl.textContent = failures.length ? `⚠️ ${addedLinks.length} ဖိုင်သိမ်းပြီး၊ ${failures.length} ခု မအောင်မြင်ပါ` : `✅ ${addedLinks.length} ဖိုင် ထပ်တင်ပြီးပါပြီ`;
-        if (failures.length) showAppNotice(failures.join("\n"), { title: "Upload ရလဒ်", subtitle: "ဖိုင်အချို့ Upload မအောင်မြင်ပါ။" });
+        if (failures.length) {
+          showAppNotice(failures.join("\n"), { title: "Upload ရလဒ်", subtitle: "ဖိုင်အချို့ Upload မအောင်မြင်ပါ။ Retry ခလုတ်ကို နှိပ်နိုင်ပါသည်။" });
+          failedItems.forEach(item => showUploadRetryToast(`❌ ${item.file.name} Upload Failed`, async () => retryDocumentUploadForAppointment(item.file, docId, appointment.invoiceId || docId, { drive: item.drive, telegram: item.telegram })));
+        }
         refresh();
       } catch (error) {
         statusEl.textContent = "❌ Upload မအောင်မြင်ပါ: " + error.message;
@@ -7159,6 +7199,7 @@
       data.updatedBy = currentUserName;
 
       let oldStatus = editingDocId ? (cachedAppointments.find(x => x.id === editingDocId)?.customerStatus) : null;
+      let failedUploadItems = [];
 
       try {
         const fileInput = $("customerFiles");
@@ -7216,7 +7257,10 @@
              const failed = [];
              if (!driveResult.ok) { failed.push(`Google Drive: ${driveResult.error.message}`); console.error("Google Drive upload error:", driveResult.error); }
              if (!telegramResult.ok) { failed.push(`Telegram: ${telegramResult.error.message}`); console.error("Telegram document upload error:", telegramResult.error); }
-             if (failed.length) showAppNotice(`ဖိုင် (အမှတ် ${index + 1}) Upload ရလဒ်\n${failed.join("\n")}`, { title: "Upload ရလဒ်" });
+             if (failed.length) {
+               failedUploadItems.push({ file: originalFile, drive: !driveResult.ok, telegram: !telegramResult.ok, index });
+               showAppNotice(`ဖိုင် (အမှတ် ${index + 1}) Upload ရလဒ်\n${failed.join("\n")}`, { title: "Upload ရလဒ်", subtitle: "Save ပြီးနောက် Retry ခလုတ်ဖြင့် ပြန်တင်နိုင်ပါသည်။" });
+             }
            };
 
            // ဖုန်း/Network မပင်ပန်းစေရန် တစ်ကြိမ်လျှင် ၃ ဖိုင်အထိသာ တစ်ပြိုင်နက်လုပ်သည်။
@@ -7326,6 +7370,9 @@
           if ($("autoInvoiceId").checked) await ensureInvoiceIdAuto(); await loadAppointments(); 
         }
 
+        if (failedUploadItems.length && lastSavedDocId) {
+          failedUploadItems.forEach(item => showUploadRetryToast(`❌ ဖိုင် (အမှတ် ${item.index + 1}) Upload Failed`, async () => retryDocumentUploadForAppointment(item.file, lastSavedDocId, data.invoiceId || lastSavedDocId, { drive: item.drive, telegram: item.telegram })));
+        }
         if (data.customerStatus === "Completed" && oldStatus !== "Completed") {
           await sendCompletedTelegram(data);
         }
@@ -10235,24 +10282,31 @@
         if (!window.currentInvoicePortraitDataUrl && window.currentInvoiceRenderData) {
           const exportLinks = [...new Set([...(Array.isArray(window.currentInvoiceRenderData.documentLinks) ? window.currentInvoiceRenderData.documentLinks : []), ...(Array.isArray(window.currentInvoiceRenderData.ocrMatchedLinks) ? window.currentInvoiceRenderData.ocrMatchedLinks : [])].filter(Boolean))];
           if (exportLinks.length) {
-            const exportPortrait = await createInvoicePortraitWatermarkDataUrl(exportLinks);
+            const exportPortrait = await Promise.race([
+              createInvoicePortraitWatermarkDataUrl(exportLinks),
+              new Promise(resolve => setTimeout(() => resolve({ dataUrl: "", mode: "timeout" }), 5000))
+            ]);
             if (exportPortrait.dataUrl) {
               window.currentInvoicePortraitDataUrl = exportPortrait.dataUrl;
               setInvoicePortraitImage($("invPortraitWatermark"), exportPortrait.dataUrl);
             }
           }
         }
+        if (document.fonts?.ready) await document.fonts.ready;
         const canvas = await html2canvas(card, {
-          scale: 3,
+          scale: 2,
           useCORS: true,
           allowTaint: false,
-          imageTimeout: 15000,
+          imageTimeout: 7000,
           onclone: (clonedDoc) => {
             // Cross-origin payment images (for example Google Drive QR links)
             // can taint the export canvas. Keep the invoice export usable by
             // hiding only those unsafe images in the cloned export.
             const clonedCard = clonedDoc.querySelector("#invoiceCard");
             if (clonedCard) {
+              const invoiceFontStyle = clonedDoc.createElement("style");
+              invoiceFontStyle.textContent = "#invoiceCard,#invoiceCard *{font-family:'Noto Sans Myanmar','Myanmar Text',system-ui,Arial,sans-serif!important}#invoiceCard .invoice-brand{text-transform:none!important}";
+              clonedDoc.head.appendChild(invoiceFontStyle);
               clonedCard.style.setProperty("background-image", "none", "important");
               clonedCard.querySelectorAll("*").forEach((el) => {
                 el.style.setProperty("background-image", "none", "important");
