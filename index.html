@@ -453,6 +453,11 @@
     .invoice-status-heading{font-size:16px;font-weight:950;line-height:1.05;color:#111827;letter-spacing:.02em;}
     .invoice-status-service-value{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:15px;font-weight:900;line-height:1.1;}
     .invoice-status-service-value .invoice-status-dot{width:9px;height:9px;flex-basis:9px;}
+    .invoice-status-stepper{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:2px 0 9px;padding:7px 8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;white-space:nowrap;scrollbar-width:thin;}
+    .invoice-status-step{display:inline-flex;align-items:center;flex:0 0 auto;gap:4px;padding:4px 7px;border-radius:999px;color:#94a3b8;background:#e2e8f0;font-size:10px;font-weight:800;line-height:1;opacity:.62;white-space:nowrap;}
+    .invoice-status-step.active{color:#fff;background:#4f46e5;opacity:1;box-shadow:0 2px 7px rgba(79,70,229,.28);}
+    .invoice-status-step-dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;}
+    @media(max-width:600px){.invoice-status-stepper{gap:4px;padding:6px}.invoice-status-step{font-size:9px;padding:4px 5px}}
     .invoice-doc-inline{font-size:10px;font-weight:700;color:#64748b;white-space:nowrap;margin-left:5px;}
     .invoice-total{
       margin-top:auto;padding-top:10px;border-top:1px dashed #d4d4d8;
@@ -2609,6 +2614,7 @@
                 <div class="invoice-grid" id="invCustomerInfo"><div id="invPortraitWatermark" class="invoice-portrait-watermark" aria-hidden="true"></div></div>
 
                 <div class="invoice-section-title" id="lblServiceInfo"><span id="lblServiceInfoText">Service Detail</span><span id="invoiceServiceTitleStatus" class="invoice-service-title-status" style="display:none;"></span></div>
+                <div id="invoiceStatusStepper" class="invoice-status-stepper" aria-label="Invoice status progression"></div>
                 <div class="invoice-grid" id="invServiceInfo"></div>
 
                 <div class="invoice-total" style="display: flex; justify-content: space-between; align-items: flex-end; padding-top: 15px;">
@@ -10000,6 +10006,26 @@
           titleStatus.innerHTML = showInvoiceStatus ? `<span class="invoice-status-dot" style="background:${invoiceStatus.color};"></span><span>${invoiceStatus.status}</span>` : "";
           titleStatus.style.display = showInvoiceStatus ? "inline-flex" : "none";
           titleStatus.style.color = invoiceStatus.color;
+        }
+        const statusStepper = $("invoiceStatusStepper");
+        if (statusStepper) {
+          const configuredStatuses = Array.isArray(dropdownSettings.customerStatuses) ? dropdownSettings.customerStatuses : [];
+          const invoiceStatuses = [...new Set(["Pending", "Noticed", ...configuredStatuses, "Processing", "Ongoing", "Confirm", "Completed", "Cancel"].map(value => String(value || "").trim()).filter(Boolean))];
+          const currentStatusKey = String(invoiceStatus.status || "Pending").trim().toLowerCase();
+          statusStepper.innerHTML = "";
+          invoiceStatuses.forEach(status => {
+            const step = document.createElement("span");
+            const stepColor = getInvoiceStatusPresentation({ customerStatus: status }).color;
+            step.className = "invoice-status-step" + (status.toLowerCase() === currentStatusKey ? " active" : "");
+            step.style.background = step.classList.contains("active") ? stepColor : "#e2e8f0";
+            const dot = document.createElement("span");
+            dot.className = "invoice-status-step-dot";
+            const label = document.createElement("span");
+            label.textContent = status;
+            step.append(dot, label);
+            statusStepper.appendChild(step);
+          });
+          statusStepper.style.display = showInvoiceStatus ? "flex" : "none";
         }
         const invoicePaymentLabel = getInvoicePaymentLabel(data);
         $("invServiceInfo").innerHTML = `<div><span class="invoice-label">${t.service}</span><br/><span class="invoice-value">${sTypeStr}</span></div><div><span class="invoice-label">${t.payment}</span><br/><span class="invoice-value">${escapeInvoiceHtml(invoicePaymentLabel)}</span></div><div style="grid-column: 1 / -1;"><span class="invoice-label">${t.remark}</span><br/><span class="invoice-value" style="font-size: 12px; font-weight: 600; line-height: 1.5; display: inline-block; margin-top: 4px;">${data.remark || "-"}</span></div>`;
