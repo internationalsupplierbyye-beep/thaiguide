@@ -92,6 +92,10 @@
     #tab-dashboard table td small{font-size:10px !important;line-height:1.05 !important;margin-top:0 !important}
     #tab-dashboard .dashboard-customer-cell,#tab-dashboard .dashboard-contact-cell{line-height:1.35 !important}
     #tab-dashboard .dashboard-customer-cell > div,#tab-dashboard .dashboard-contact-cell > div{margin:0 !important;line-height:1.35 !important}
+    #tab-dashboard .dashboard-contact-cell{display:table-cell !important;text-align:center !important;vertical-align:middle !important;padding-top:6px !important;padding-bottom:6px !important}
+    #tab-dashboard .dashboard-contact-cell > div{width:100%;max-width:149px;text-align:center !important}
+    #tab-dashboard .dashboard-contact-cell > div:nth-child(1),#tab-dashboard .dashboard-contact-cell > div:nth-child(2){min-height:17px;display:flex;align-items:center;justify-content:center}
+    #tab-dashboard .dashboard-contact-cell .dashboard-customer-chat{display:flex !important;justify-content:center;align-items:center;min-height:20px}
     #tab-dashboard .dashboard-customer-cell .dashboard-chat-link{display:block !important;width:max-content;margin-top:2px !important;margin-left:0 !important}
     #tab-dashboard .dashboard-customer-detail{display:block !important;margin:0 !important;line-height:1.28 !important;white-space:normal;overflow-wrap:anywhere}
     #tab-dashboard .dashboard-customer-detail .detail-label{color:#64748b;font-weight:700}
@@ -932,6 +936,10 @@
     #tab-scanner .scanner-result-layout { display:grid; grid-template-columns:minmax(320px,.95fr) minmax(0,1.05fr); gap:16px; align-items:start; }
     #tab-scanner .scanner-result-layout #scannerPreview { min-width:0; }
     #tab-scanner .scanner-ocr-fields { min-width:0; }
+    .camera-capture-btn{white-space:nowrap;}
+    .camera-capture-modal-video{display:block;width:100%;max-height:58vh;object-fit:contain;background:#0f172a;border-radius:10px;}
+    .camera-capture-modal-canvas{display:none;}
+    .camera-capture-status{min-height:18px;margin-top:8px;color:#475569;font-size:12px;}
     #tab-scanner #scannerPreview { position: relative; top: auto; z-index: 1; box-shadow: 0 6px 18px rgba(15,23,42,.10); }
     #tab-scanner #scannerPreviewImage { max-height: 300px; object-fit: contain; }
     #tab-scanner input[id^="sc"] { background: #fff !important; cursor: text !important; }
@@ -1918,6 +1926,7 @@
           <div class="field full-width" style="background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px dashed #cbd5e1; margin-bottom: 16px;">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <input type="file" id="scanInputFile" accept="image/*" style="flex:1; background: #fff;" />
+              <button type="button" class="btn btn-outline camera-capture-btn" data-camera-target="scanInputFile">📷 Camera / Webcam</button>
               <button type="button" id="btnRunScanner" class="btn btn-primary" style="padding: 10px 16px;">
                 🔍 Scan Passport
               </button>
@@ -2295,6 +2304,7 @@
               <label for="customerFiles">Customer Documents (Photos / PDFs)</label>
               <div class="document-upload-row">
                 <input type="file" id="customerFiles" multiple accept="image/*,application/pdf" />
+                <button type="button" class="btn btn-outline camera-capture-btn" data-camera-target="customerFiles">📷 Camera / Webcam</button>
                 <button type="button" id="btnRunOCR" class="btn btn-outline ocr-action-btn">
                   🔍 OCR ဖြင့် Auto-fill ဖြည့်မည်
                 </button>
@@ -3146,6 +3156,26 @@
           <button class="close-btn" id="closeDocsModal">&times;</button>
         </div>
         <div class="modal-body" id="docsModalBody" style="background:#f1f5f9; padding: 15px;">
+        </div>
+      </div>
+    </div>
+
+    <div id="cameraCaptureModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cameraCaptureTitle">
+      <div class="modal-content" style="max-width:680px;width:calc(100% - 24px);">
+        <div class="modal-header">
+          <h3 id="cameraCaptureTitle">📷 Camera / Webcam ဖြင့် ရိုက်ရန်</h3>
+          <button class="close-btn" id="closeCameraCaptureModal" type="button">&times;</button>
+        </div>
+        <div class="modal-body" style="padding:14px;">
+          <video id="cameraCaptureVideo" class="camera-capture-modal-video" autoplay playsinline muted></video>
+          <canvas id="cameraCaptureCanvas" class="camera-capture-modal-canvas"></canvas>
+          <div id="cameraCaptureStatus" class="camera-capture-status"></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="cameraCaptureCancel">Cancel</button>
+            <button type="button" class="btn btn-secondary" id="cameraCaptureRetake" style="display:none;">🔄 Retake</button>
+            <button type="button" class="btn btn-primary" id="cameraCaptureTake">📸 Capture</button>
+            <button type="button" class="btn btn-primary" id="cameraCaptureUse" style="display:none;">✅ Use This Photo</button>
+          </div>
         </div>
       </div>
     </div>
@@ -8389,6 +8419,7 @@
           : (a.date || "");
 
         let apptHtml = allowInlineDateEdit ? "" : (apptDT || "-");
+        let noShowHtml = "";
         if (!allowInlineDateEdit && a.appointmentDate && s !== "completed" && s !== "cancel") {
           const tmr = new Date(today);
           tmr.setDate(tmr.getDate() + 1);
@@ -8402,7 +8433,7 @@
         // --- 🚀 NEW: No-Show / Follow-up Auto Flag ---
         // Appointment date already passed but status is still not Completed/Cancel/Ongoing.
         if (a.appointmentDate && a.appointmentDate < todayISO() && !["completed","done","cancel","ongoing"].includes(s)) {
-          apptHtml += `<br/><span class="tag" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;font-size:10px;" title="Appointment date ကျော်လွန်ပြီး Status မပြောင်းသေးပါ">⏰ No-Show / Follow-up</span>`;
+          noShowHtml = `<div class="dashboard-no-show-alert"><span class="tag" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;font-size:10px;" title="Appointment date ကျော်လွန်ပြီး Status မပြောင်းသေးပါ">⏰ No-Show / Follow-up</span></div>`;
         }
 
         let statusOptions = "";
@@ -8500,7 +8531,7 @@
                <div class="dashboard-customer-name"><span class="jump-link" style="cursor:pointer; color:var(--error); font-weight:800; text-decoration:underline;" data-jumpid="${id}" data-targettab="${isArchive ? 'archive' : 'active'}" title="Jump to original tab">📍 ${a.name || "-"}</span></div>
                <div class="dashboard-customer-detail">${a.docNumber || "-"}</div>
                <div class="dashboard-customer-detail"><span class="detail-label">SN:</span> ${a.socialName || "-"}</div>
-               <div class="dashboard-customer-chat">${linkIcon ? linkIcon.replace('style="', 'class="dashboard-chat-link" style="') : ""}</div>
+               ${noShowHtml}
                <div style="margin:2px 0;">${tabTag}</div>
              </div>
            `;
@@ -8510,7 +8541,7 @@
                <div class="dashboard-customer-name"><span class="history-link" style="cursor:pointer; color:var(--primary); font-weight:700; text-decoration:underline;" data-phone="${a.phone}" data-name="${a.name}" title="${a.name || "-"}">${a.name || "-"}</span></div>
                <div class="dashboard-customer-detail">${a.docNumber || "-"}</div>
                <div class="dashboard-customer-detail"><span class="detail-label">SN:</span> ${a.socialName || "-"}</div>
-               <div class="dashboard-customer-chat">${linkIcon ? linkIcon.replace('style="', 'class="dashboard-chat-link" style="') : ""}</div>
+               ${noShowHtml}
              </div>
            `;
         }
@@ -8601,6 +8632,7 @@
           <td class="dashboard-contact-cell">
             <div title="${a.phone || ""}" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;">${a.phone || ""}</div>
             <div title="${a.channel ? 'Via: ' + a.channel : ""}" style="color:var(--muted); font-weight:600; white-space:normal; overflow-wrap:anywhere; word-break:break-word; max-width:149px;">${a.channel ? 'Via: ' + a.channel : ""}</div>
+            ${linkIcon ? `<div class="dashboard-customer-chat"><span class="dashboard-chat-link">${linkIcon.replace('style="', 'style="')}</span></div>` : ""}
           </td>
           <td class="dashboard-service-location-cell" title="Service: ${a.serviceType || "-"} · Location: ${a.location || "-"}">
             <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;max-width:145px;line-height:1.1;">
@@ -8695,6 +8727,7 @@
                           <div style="font-weight:800;color:#3730a3;font-size:12px;margin-bottom:6px;">📎 ဒီ Appointment အတွက် ဖိုင်အသစ် ထပ်တင်ရန်</div>
                           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                             <input type="file" id="docsAppendInput" multiple accept="image/*,application/pdf" style="flex:1 1 280px;min-height:38px;background:#fff;" />
+                            <button type="button" class="btn btn-outline camera-capture-btn" data-camera-target="docsAppendInput" style="font-size:12px;padding:7px 12px;">📷 Camera / Webcam</button>
                             <button id="btnAppendDocs" class="btn btn-primary" type="button" style="font-size:12px;padding:7px 12px;">⬆️ ထပ်တင်မည်</button>
                           </div>
                           <div id="docsAppendStatus" style="font-size:11px;color:#475569;margin-top:5px;min-height:16px;"></div>
@@ -10998,6 +11031,104 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.openDateCalendarModal = openDateCalendarModal;
 })();
-</script>
+  </script>
+  <script>
+  // Standalone Camera/Webcam capture: only feeds a captured image into an existing file input.
+  (function () {
+    let cameraStream = null;
+    let cameraTargetId = "";
+    const $camera = (id) => document.getElementById(id);
+    function stopCameraStream() {
+      if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+      const video = $camera("cameraCaptureVideo");
+      if (video) video.srcObject = null;
+    }
+    function closeCameraCapture() {
+      stopCameraStream();
+      $camera("cameraCaptureModal")?.classList.add("hidden");
+      cameraTargetId = "";
+    }
+    async function openCameraCapture(targetId) {
+      const modal = $camera("cameraCaptureModal");
+      const video = $camera("cameraCaptureVideo");
+      if (!modal || !video || !navigator.mediaDevices?.getUserMedia) {
+        alert("ဒီ Browser / စက်မှာ Camera မရနိုင်ပါ။ File Upload ကို အသုံးပြုပါ။");
+        return;
+      }
+      cameraTargetId = targetId;
+      $camera("cameraCaptureTitle").textContent = "📷 Camera / Webcam ဖြင့် ရိုက်ရန်";
+      $camera("cameraCaptureStatus").textContent = "Camera Permission တောင်းနေပါသည်...";
+      $camera("cameraCaptureTake").style.display = "inline-flex";
+      $camera("cameraCaptureUse").style.display = "none";
+      $camera("cameraCaptureRetake").style.display = "none";
+      modal.classList.remove("hidden");
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        video.srcObject = cameraStream;
+        await video.play();
+        $camera("cameraCaptureStatus").textContent = "Passport / Document ကို အလယ်မှာထားပြီး Capture နှိပ်ပါ။";
+      } catch (error) {
+        closeCameraCapture();
+        alert("Camera ဖွင့်မရပါ။ Browser Permission နှင့် Camera ချိတ်ဆက်မှုကို စစ်ပြီး File Upload ကို အသုံးပြုပါ။");
+      }
+    }
+    function captureCameraPhoto() {
+      const video = $camera("cameraCaptureVideo");
+      const canvas = $camera("cameraCaptureCanvas");
+      if (!video?.videoWidth || !video.videoHeight || !canvas) return;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      video.style.display = "none";
+      canvas.style.display = "block";
+      canvas.style.width = "100%";
+      canvas.style.maxHeight = "58vh";
+      canvas.style.objectFit = "contain";
+      $camera("cameraCaptureTake").style.display = "none";
+      $camera("cameraCaptureRetake").style.display = "inline-flex";
+      $camera("cameraCaptureUse").style.display = "inline-flex";
+      $camera("cameraCaptureStatus").textContent = "ပုံကို စစ်ပြီး Use This Photo သို့မဟုတ် Retake နှိပ်ပါ။";
+    }
+    function retakeCameraPhoto() {
+      $camera("cameraCaptureVideo").style.display = "block";
+      $camera("cameraCaptureCanvas").style.display = "none";
+      $camera("cameraCaptureTake").style.display = "inline-flex";
+      $camera("cameraCaptureRetake").style.display = "none";
+      $camera("cameraCaptureUse").style.display = "none";
+      $camera("cameraCaptureStatus").textContent = "Passport / Document ကို အလယ်မှာထားပြီး Capture နှိပ်ပါ။";
+    }
+    function useCameraPhoto() {
+      const input = document.getElementById(cameraTargetId);
+      const canvas = $camera("cameraCaptureCanvas");
+      if (!input || !canvas?.width || !canvas.height) return;
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const file = new File([blob], `camera-scan-${Date.now()}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+        try {
+          const transfer = new DataTransfer();
+          if (input.multiple) Array.from(input.files || []).forEach(existing => transfer.items.add(existing));
+          transfer.items.add(file);
+          input.files = transfer.files;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+          closeCameraCapture();
+        } catch (error) {
+          $camera("cameraCaptureStatus").textContent = "ပုံထည့်မရပါ။ File Upload ကို အသုံးပြုပါ။";
+        }
+      }, "image/jpeg", 0.92);
+    }
+    document.addEventListener("click", event => {
+      const button = event.target.closest("[data-camera-target]");
+      if (button) openCameraCapture(button.dataset.cameraTarget);
+    });
+    $camera("cameraCaptureTake")?.addEventListener("click", captureCameraPhoto);
+    $camera("cameraCaptureRetake")?.addEventListener("click", retakeCameraPhoto);
+    $camera("cameraCaptureUse")?.addEventListener("click", useCameraPhoto);
+    $camera("cameraCaptureCancel")?.addEventListener("click", closeCameraCapture);
+    $camera("closeCameraCaptureModal")?.addEventListener("click", closeCameraCapture);
+    $camera("cameraCaptureModal")?.addEventListener("click", event => { if (event.target.id === "cameraCaptureModal") closeCameraCapture(); });
+    window.addEventListener("beforeunload", stopCameraStream);
+  })();
+  </script>
 </body>
 </html>
